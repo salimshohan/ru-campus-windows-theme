@@ -1,0 +1,40 @@
+name: Build MSIX Theme Package
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare package folder and Pack MSIX
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "PackageBuild" | Out-Null
+          Copy-Item "AppxManifest.xml" "PackageBuild\"
+          Copy-Item "Assets" "PackageBuild\Assets" -Recurse
+          Copy-Item "Themes" "PackageBuild\Themes" -Recurse
+
+          $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "makeappx.exe" |
+            Where-Object { $_.FullName -match "x64\\makeappx.exe" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+
+          if (-not $makeappx) {
+            throw "makeappx.exe not found"
+          }
+
+          Write-Host "Using: $makeappx"
+          & $makeappx pack /d "PackageBuild" /p "RU_Campus_Windows_Theme.msix" /o
+
+      - name: Upload MSIX Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RU_Campus_Windows_Theme
+          path: RU_Campus_Windows_Theme.msix
