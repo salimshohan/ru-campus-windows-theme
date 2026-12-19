@@ -1,1 +1,0 @@
-# ru-campus-windows-theme
