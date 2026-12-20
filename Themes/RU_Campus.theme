@@ -1,18 +1,23 @@
-; Copyright Microsoft Corp.
+; Copyright � Microsoft Corp.
 
 [Theme]
-DisplayName=RU Campus Windows Theme
-ThemeId={5DFEA501-14C8-467A-8FBC-CC9C0475411B}
+; Windows - IDS_THEME_DISPLAYNAME_THEMEI
+DisplayName=RU v1.0.2.1
+ThemeId={0BB16041-BA7F-46B7-8498-2EA4002A4775}
 
+; Computer - SHIDI_SERVER
 [CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\DefaultIcon]
 DefaultValue=%SystemRoot%\System32\imageres.dll,-109
 
+; UsersFiles - SHIDI_USERFILES
 [CLSID\{59031A47-3F72-44A7-89C5-5595FE6B30EE}\DefaultIcon]
 DefaultValue=%SystemRoot%\System32\imageres.dll,-123
 
+; Network - SHIDI_MYNETWORK
 [CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\DefaultIcon]
 DefaultValue=%SystemRoot%\System32\imageres.dll,-25
 
+; Recycle Bin - SHIDI_RECYCLERFULL SHIDI_RECYCLER
 [CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\DefaultIcon]
 Full=%SystemRoot%\System32\imageres.dll,-54
 Empty=%SystemRoot%\System32\imageres.dll,-55
@@ -39,63 +44,26 @@ Pattern=
 MultimonBackgrounds=0
 PicturePosition=4
 
-[Control Panel\Colors]
-Background=0 0 0
-Scrollbar=200 200 200
-ActiveTitle=153 180 209
-InactiveTitle=191 205 219
-Menu=240 240 240
-Window=255 255 255
-WindowFrame=100 100 100
-MenuText=0 0 0
-WindowText=0 0 0
-TitleText=0 0 0
-ActiveBorder=180 180 180
-InactiveBorder=244 247 252
-AppWorkspace=171 171 171
-Hilight=0 120 215
-HilightText=255 255 255
-ButtonFace=240 240 240
-ButtonShadow=160 160 160
-GrayText=109 109 109
-ButtonText=0 0 0
-InactiveTitleText=0 0 0
-ButtonHilight=255 255 255
-ButtonDkShadow=105 105 105
-ButtonLight=227 227 227
-InfoText=0 0 0
-InfoWindow=255 255 225
-ButtonAlternateFace=0 0 0
-HotTrackingColor=0 102 204
-GradientActiveTitle=185 209 234
-GradientInactiveTitle=215 228 242
-MenuHilight=51 153 255
-MenuBar=240 240 240
-
 [VisualStyles]
 Path=%SystemRoot%\resources\themes\Aero\Aero.msstyles
 ColorStyle=NormalColor
 Size=NormalSize
-ColorizationColor=0XC48C6C51
-Transparency=1
-AutoColorization=1
-AppMode=Light
+AutoColorization=0
+ColorizationColor=0XC4680081
 SystemMode=Dark
+AppMode=Dark
 VisualStyleVersion=10
+
 
 [MasterThemeSelector]
 MTSM=RJSPBS
 
 [Sounds]
+; IDS_SCHEME_DEFAULT
 SchemeName=@mmres.dll,-800
 
 [Slideshow]
-Interval=3600000
+
+Interval=1800000
 Shuffle=0
 ImagesRootPath=DesktopBackground
-Item0Path=DesktopBackground\01_ru_admin_building.jpg
-Item1Path=DesktopBackground\02_ru_main_gate.jpg
-Item2Path=DesktopBackground\03_ru_admin_building_night.jpg
-Item3Path=DesktopBackground\04_ru_1st_science_building.jpg
-Item4Path=DesktopBackground\05_ru_shahid_minar.jpg
-Item5Path=DesktopBackground\06_ru_bijoy_71_hall.jpg
