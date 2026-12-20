@@ -95,6 +95,6 @@ MTSM =RJSPBS
 SchemeName =@mmres.dll,-800
 
 [Slideshow]
-Interval=60000
+Interval=3600000
 Shuffle=0
 ImagesRootPath=DesktopBackground
