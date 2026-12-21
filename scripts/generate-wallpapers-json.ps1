@@ -13,10 +13,10 @@ $outPath = Join-Path $repoRoot 'wallpapers.json'
 function Get-FriendlyTitle {
     param([string]$FileName)
     $lower = $FileName.ToLowerInvariant()
-    if ($lower.Contains('1st_science')) { return 'First Science Building' }
+    if ($lower.Contains('1st_science')) { return 'Administration Building' }
     if ($lower.Contains('main_gate')) { return 'Main Gate (Motihar)' }
     if ($lower.Contains('admin_building_night')) { return 'Administration Building (Night)' }
-    if ($lower.Contains('admin_building')) { return 'Administration Building' }
+    if ($lower.Contains('admin_building')) { return 'First Science Building' }
     if ($lower.Contains('shahid_minar')) { return 'Shaheed Minar' }
     if ($lower.Contains('bijoy_71')) { return "Bijoy '71 Hall" }
     $base = [System.IO.Path]::GetFileNameWithoutExtension($FileName)

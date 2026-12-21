@@ -1,10 +1,10 @@
 {
     "version":  1,
-    "updatedUtc":  "2026-12-21T14:49:34Z",
+    "updatedUtc":  "2026-12-21T18:09:18Z",
     "wallpapers":  [
                        {
                            "file":  "01_ru_1st_science_building.jpg",
-                           "title":  "First Science Building",
+                           "title":  "Administration Building",
                            "size":  334186,
                            "sha256":  "3f506e80f1450db974d0249990bc4eaa2ccd902660f4a50738df7791b3492b04",
                            "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/01_ru_1st_science_building.jpg"
@@ -25,7 +25,7 @@
                        },
                        {
                            "file":  "04_ru_admin_building.jpg",
-                           "title":  "Administration Building",
+                           "title":  "First Science Building",
                            "size":  1242093,
                            "sha256":  "652d1e2782d6232ce1a5afa6ba671ca9443f25b57497a11026931673bc0d496b",
                            "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/04_ru_admin_building.jpg"

@@ -16,6 +16,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
 
@@ -23,8 +24,8 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Apply the University of Rajshahi campus theme on Windows 10 and Windows 11.")]
 [assembly: AssemblyCompany("Salim Hosen Shohan")]
 [assembly: AssemblyProduct("RU Campus Windows Theme")]
-[assembly: AssemblyVersion("1.5.0.1")]
-[assembly: AssemblyFileVersion("1.5.0.1")]
+[assembly: AssemblyVersion("1.5.0.2")]
+[assembly: AssemblyFileVersion("1.5.0.2")]
 
 namespace RUCampusTheme
 {
@@ -34,6 +35,7 @@ namespace RUCampusTheme
         public string FullPath { get; set; }
         public string Title { get; set; }
         public string ResolutionText { get; set; }
+        public string Category { get; set; }
         public BitmapImage Thumbnail { get; set; }
         public Border CardBorder { get; set; }
     }
@@ -66,52 +68,63 @@ namespace RUCampusTheme
         private readonly string _bundledWallpapersDir;
         private readonly string _localThemeDir;
         private readonly string _localWallpapersDir;
-        private readonly List<WallpaperItem> _wallpapers = new List<WallpaperItem>();
+        private readonly List<WallpaperItem> _allWallpapers = new List<WallpaperItem>();
+        private readonly List<WallpaperItem> _filteredWallpapers = new List<WallpaperItem>();
         private WallpaperItem _selectedWallpaper;
         private int _currentIndex;
+        private string _activeNav = "Home";
+        private string _activeCategory = "Campus Gallery";
+        private string _searchQuery = "";
 
         private Image _heroImageA;
         private Image _heroImageB;
         private bool _showLayerA = true;
         private TextBlock _heroTitleText;
-        private TextBlock _heroMetaText;
-        private TextBlock _heroCounterText;
-        private TextBlock _badgeText;
-        private Button _playPauseBtn;
+        private TextBlock _heroResText;
+        private StackPanel _dotsPanel;
         private UniformGrid _cardGrid;
+        private Border _heroSection;
+        private StackPanel _categoryBar;
+        private Border _settingsPanel;
+        private Border _aboutPanel;
+        private ScrollViewer _mainScroll;
+
+        private readonly Dictionary<string, Button> _navButtons = new Dictionary<string, Button>();
+        private readonly Dictionary<string, Button> _catButtons = new Dictionary<string, Button>();
+
         private ComboBox _intervalCombo;
         private ComboBox _modeCombo;
         private CheckBox _shuffleCheck;
         private CheckBox _autoColorCheck;
-        private TextBlock _statusText;
-        private Border _statusBar;
         private Button _applyButton;
+        private TextBox _searchBox;
+        private Border _toastOverlay;
+        private TextBlock _toastTitle;
+        private TextBlock _toastSub;
+        private DispatcherTimer _toastTimer;
         private DispatcherTimer _slideshowTimer;
         private bool _isPlaying = true;
         private int _syncRunning;
 
-        // Teletalk Firefox Extension inspired palette
-        private static readonly Brush PrimaryGradient = CreatePrimaryGradient();
-        private static readonly Brush BgGradient = CreateBgGradient();
-        private static readonly Brush CardBrush = Freeze(new SolidColorBrush(Color.FromRgb(255, 255, 255)));          // #FFFFFF
-        private static readonly Brush CardSoftBrush = Freeze(new SolidColorBrush(Color.FromRgb(248, 250, 252)));      // #F8FAFC
-        private static readonly Brush IndigoSoftBrush = Freeze(new SolidColorBrush(Color.FromRgb(238, 242, 255)));    // #EEF2FF
-        private static readonly Brush BorderLightBrush = Freeze(new SolidColorBrush(Color.FromRgb(203, 213, 225)));   // #CBD5E1
-        private static readonly Brush BorderIndigoBrush = Freeze(new SolidColorBrush(Color.FromRgb(199, 210, 254)));  // #C7D2FE
-        private static readonly Brush IndigoBrush = Freeze(new SolidColorBrush(Color.FromRgb(79, 70, 229)));          // #4F46E5
-        private static readonly Brush SkyHoverBrush = Freeze(new SolidColorBrush(Color.FromRgb(14, 165, 233)));       // #0EA5E9
-        private static readonly Brush TextDarkBrush = Freeze(new SolidColorBrush(Color.FromRgb(30, 41, 59)));         // #1E293B
-        private static readonly Brush TextMutedBrush = Freeze(new SolidColorBrush(Color.FromRgb(100, 116, 139)));     // #64748B
-        private static readonly Brush WhiteBrush = Freeze(new SolidColorBrush(Color.FromRgb(255, 255, 255)));
-        private static readonly Brush GlassBrush = Freeze(new SolidColorBrush(Color.FromArgb(52, 255, 255, 255)));
-        private static readonly Brush GlassHoverBrush = Freeze(new SolidColorBrush(Color.FromArgb(92, 255, 255, 255)));
-        private static readonly Brush GlassBorderBrush = Freeze(new SolidColorBrush(Color.FromArgb(100, 255, 255, 255)));
-        private static readonly Brush SuccessBgBrush = Freeze(new SolidColorBrush(Color.FromRgb(240, 253, 244)));     // #F0FDF4
-        private static readonly Brush SuccessBorderBrush = Freeze(new SolidColorBrush(Color.FromRgb(34, 197, 94)));   // #22C55E
-        private static readonly Brush SuccessTextBrush = Freeze(new SolidColorBrush(Color.FromRgb(21, 128, 61)));     // #15803D
-        private static readonly Brush ErrorBgBrush = Freeze(new SolidColorBrush(Color.FromRgb(254, 242, 242)));       // #FEF2F2
-        private static readonly Brush ErrorBorderBrush = Freeze(new SolidColorBrush(Color.FromRgb(239, 68, 68)));     // #EF4444
-        private static readonly Brush ErrorTextBrush = Freeze(new SolidColorBrush(Color.FromRgb(185, 28, 28)));       // #B91C1C
+        // Midnight Navy & Cyan-Violet theme matching the demo design
+        private static readonly Brush WindowBgBrush = CreateWindowBg();
+        private static readonly Brush SidebarBgBrush = CreateSidebarBg();
+        private static readonly Brush ApplyBtnGradient = CreateApplyGradient();
+        private static readonly Brush ActivePillGradient = CreateActivePillGradient();
+        private static readonly Brush AccentLineGradient = CreateAccentLineGradient();
+        private static readonly Brush TitleBarBrush = Freeze(new SolidColorBrush(Color.FromRgb(6, 16, 38)));
+        private static readonly Brush CardBgBrush = Freeze(new SolidColorBrush(Color.FromRgb(13, 30, 62)));
+        private static readonly Brush CardBorderBrush = Freeze(new SolidColorBrush(Color.FromRgb(36, 70, 128)));
+        private static readonly Brush CardHoverBorderBrush = Freeze(new SolidColorBrush(Color.FromRgb(56, 189, 248)));
+        private static readonly Brush PillBgBrush = Freeze(new SolidColorBrush(Color.FromArgb(190, 16, 36, 74)));
+        private static readonly Brush PillBorderBrush = Freeze(new SolidColorBrush(Color.FromArgb(150, 56, 110, 185)));
+        private static readonly Brush GlassDarkBrush = Freeze(new SolidColorBrush(Color.FromArgb(170, 8, 22, 50)));
+        private static readonly Brush WhiteBrush = Freeze(new SolidColorBrush(Color.FromRgb(248, 250, 252)));
+        private static readonly Brush MutedBrush = Freeze(new SolidColorBrush(Color.FromRgb(176, 196, 226)));
+        private static readonly Brush SkyBrush = Freeze(new SolidColorBrush(Color.FromRgb(56, 189, 248)));
+        private static readonly Brush TransparentBrush = Freeze(new SolidColorBrush(Colors.Transparent));
+        private static readonly Brush ToastSuccessBg = Freeze(new SolidColorBrush(Color.FromArgb(245, 10, 32, 68)));
+        private static readonly Brush ToastErrorBg = Freeze(new SolidColorBrush(Color.FromArgb(245, 95, 22, 32)));
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool SystemParametersInfo(int uAction, int uParam, string lpvParam, int fuWinIni);
@@ -120,29 +133,46 @@ namespace RUCampusTheme
         private const int SPIF_UPDATEINIFILE = 0x01;
         private const int SPIF_SENDCHANGE = 0x02;
 
-        private static Brush CreatePrimaryGradient()
+        private static Brush CreateWindowBg()
         {
-            LinearGradientBrush g = new LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(1, 1)
-            };
-            g.GradientStops.Add(new GradientStop(Color.FromRgb(79, 70, 229), 0.0));   // #4F46E5
-            g.GradientStops.Add(new GradientStop(Color.FromRgb(124, 58, 237), 0.5));  // #7C3AED
-            g.GradientStops.Add(new GradientStop(Color.FromRgb(14, 165, 233), 1.0));  // #0EA5E9
+            LinearGradientBrush g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(7, 20, 46), 0.0));
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(12, 34, 74), 0.55));
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(6, 16, 36), 1.0));
             return Freeze(g);
         }
 
-        private static Brush CreateBgGradient()
+        private static Brush CreateSidebarBg()
         {
-            LinearGradientBrush g = new LinearGradientBrush
-            {
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(0, 1)
-            };
-            g.GradientStops.Add(new GradientStop(Color.FromRgb(248, 250, 252), 0.0)); // #F8FAFC
-            g.GradientStops.Add(new GradientStop(Color.FromRgb(238, 242, 255), 0.5)); // #EEF2FF
-            g.GradientStops.Add(new GradientStop(Color.FromRgb(224, 242, 254), 1.0)); // #E0F2FE
+            LinearGradientBrush g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(10, 38, 96), 0.0));
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(8, 28, 72), 0.6));
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(5, 19, 52), 1.0));
+            return Freeze(g);
+        }
+
+        private static Brush CreateApplyGradient()
+        {
+            LinearGradientBrush g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(56, 189, 248), 0.0));   // #38BDF8
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(59, 130, 246), 0.5));   // #3B82F6
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(124, 58, 237), 1.0));   // #7C3AED
+            return Freeze(g);
+        }
+
+        private static Brush CreateActivePillGradient()
+        {
+            LinearGradientBrush g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(14, 165, 233), 0.0));   // #0EA5E9
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(37, 99, 235), 1.0));    // #2563EB
+            return Freeze(g);
+        }
+
+        private static Brush CreateAccentLineGradient()
+        {
+            LinearGradientBrush g = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(56, 189, 248), 0.0));
+            g.GradientStops.Add(new GradientStop(Color.FromRgb(124, 58, 237), 1.0));
             return Freeze(g);
         }
 
@@ -152,56 +182,100 @@ namespace RUCampusTheme
             return freezable;
         }
 
-        private static DropShadowEffect CardShadow()
+        private static DropShadowEffect GlowShadow(Color color, double blur, double opacity)
         {
             return Freeze(new DropShadowEffect
             {
-                Color = Color.FromRgb(79, 70, 229),
-                BlurRadius = 18,
-                ShadowDepth = 4,
-                Opacity = 0.08,
-                Direction = 270
+                Color = color,
+                BlurRadius = blur,
+                ShadowDepth = 0,
+                Opacity = opacity
             });
         }
 
         public MainWindow()
         {
             _baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            _bundledWallpapersDir = Path.Combine(_baseDir, "Themes", "DesktopBackground");
+            _bundledWallpapersDir = System.IO.Path.Combine(_baseDir, "Themes", "DesktopBackground");
 
             string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            _localThemeDir = Path.Combine(localAppData, "Microsoft", "Windows", "Themes", ThemeFolderName);
-            _localWallpapersDir = Path.Combine(_localThemeDir, "DesktopBackground");
+            _localThemeDir = System.IO.Path.Combine(localAppData, "Microsoft", "Windows", "Themes", ThemeFolderName);
+            _localWallpapersDir = System.IO.Path.Combine(_localThemeDir, "DesktopBackground");
 
             Title = "RU Campus Windows Theme";
-            Width = 960;
-            Height = 760;
-            MinWidth = 780;
-            MinHeight = 640;
+            Width = 1080;
+            Height = 720;
+            MinWidth = 900;
+            MinHeight = 600;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-            Background = BgGradient;
-            Foreground = TextDarkBrush;
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.CanResize;
+            Background = WindowBgBrush;
+            Foreground = WhiteBrush;
             FontFamily = new FontFamily("Segoe UI");
 
             TrySetWindowIcon();
             SeedLocalWallpapersFromBundle();
             LoadWallpapers();
-            Content = BuildLayout();
+            InitOptionControls();
+            Content = BuildRootShell();
 
-            if (_wallpapers.Count > 0)
+            ApplyFilterAndRefresh();
+            if (_filteredWallpapers.Count > 0)
             {
                 ShowWallpaperAtIndex(0, false);
                 StartSlideshowTimer();
             }
-            else
-            {
-                SetStatus("No wallpapers found.", true);
-                _applyButton.IsEnabled = false;
-            }
 
-            Loaded += delegate
+            Loaded += delegate { StartSilentWallpaperSync(); };
+        }
+
+        private void InitOptionControls()
+        {
+            _intervalCombo = new ComboBox
             {
-                StartSilentWallpaperSync();
+                Height = 36,
+                FontSize = 13,
+                Padding = new Thickness(10, 5, 10, 5),
+                Foreground = Color.FromRgb(15, 23, 42) == Colors.Black ? WhiteBrush : new SolidColorBrush(Color.FromRgb(15, 23, 42))
+            };
+            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 1 minute", Milliseconds = 60000, IsSlideshowEnabled = true });
+            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 10 minutes", Milliseconds = 600000, IsSlideshowEnabled = true });
+            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 30 minutes", Milliseconds = 1800000, IsSlideshowEnabled = true });
+            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 1 hour", Milliseconds = 3600000, IsSlideshowEnabled = true });
+            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 6 hours", Milliseconds = 21600000, IsSlideshowEnabled = true });
+            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 1 day", Milliseconds = 86400000, IsSlideshowEnabled = true });
+            _intervalCombo.Items.Add(new IntervalOption { Label = "Single wallpaper (no slideshow)", Milliseconds = 0, IsSlideshowEnabled = false });
+            _intervalCombo.SelectedIndex = 2;
+
+            _modeCombo = new ComboBox
+            {
+                Height = 36,
+                FontSize = 13,
+                Padding = new Thickness(10, 5, 10, 5),
+                Foreground = new SolidColorBrush(Color.FromRgb(15, 23, 42))
+            };
+            _modeCombo.Items.Add(new ModeOption { Label = "Dark Taskbar + Light Apps (Default)", AppMode = "Light", SystemMode = "Dark" });
+            _modeCombo.Items.Add(new ModeOption { Label = "Dark Mode (Taskbar & Apps)", AppMode = "Dark", SystemMode = "Dark" });
+            _modeCombo.Items.Add(new ModeOption { Label = "Light Mode (Taskbar & Apps)", AppMode = "Light", SystemMode = "Light" });
+            _modeCombo.SelectedIndex = 0;
+
+            _shuffleCheck = new CheckBox
+            {
+                Content = "Shuffle slideshow wallpapers",
+                Foreground = WhiteBrush,
+                FontSize = 13,
+                IsChecked = false,
+                VerticalContentAlignment = VerticalAlignment.Center
+            };
+
+            _autoColorCheck = new CheckBox
+            {
+                Content = "Auto-pick Windows accent color from wallpaper",
+                Foreground = WhiteBrush,
+                FontSize = 13,
+                IsChecked = true,
+                VerticalContentAlignment = VerticalAlignment.Center
             };
         }
 
@@ -214,31 +288,21 @@ namespace RUCampusTheme
 
                 foreach (string file in Directory.GetFiles(_bundledWallpapersDir))
                 {
-                    string ext = Path.GetExtension(file).ToLowerInvariant();
+                    string ext = System.IO.Path.GetExtension(file).ToLowerInvariant();
                     if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".bmp") continue;
-
-                    string dest = Path.Combine(_localWallpapersDir, Path.GetFileName(file));
-                    if (!File.Exists(dest))
-                    {
-                        File.Copy(file, dest, false);
-                    }
+                    string dest = System.IO.Path.Combine(_localWallpapersDir, System.IO.Path.GetFileName(file));
+                    if (!File.Exists(dest)) File.Copy(file, dest, false);
                 }
             }
-            catch
-            {
-                // Non-fatal; fallback reads directly from bundled folder.
-            }
+            catch { }
         }
 
         private void TrySetWindowIcon()
         {
             try
             {
-                string logoPath = Path.Combine(_baseDir, "Assets", "Square150x150Logo.png");
-                if (File.Exists(logoPath))
-                {
-                    Icon = LoadBitmap(logoPath, 150);
-                }
+                string logoPath = System.IO.Path.Combine(_baseDir, "Assets", "Square150x150Logo.png");
+                if (File.Exists(logoPath)) Icon = LoadBitmap(logoPath, 150);
             }
             catch { }
         }
@@ -246,18 +310,30 @@ namespace RUCampusTheme
         private static string FriendlyTitleFromFileName(string fileName)
         {
             string lower = fileName.ToLowerInvariant();
-            if (lower.Contains("1st_science")) return "First Science Building";
+            if (lower.Contains("1st_science")) return "Administration Building";
             if (lower.Contains("main_gate")) return "Main Gate (Motihar)";
             if (lower.Contains("admin_building_night")) return "Administration Building (Night)";
-            if (lower.Contains("admin_building")) return "Administration Building";
+            if (lower.Contains("admin_building")) return "First Science Building";
             if (lower.Contains("shahid_minar")) return "Shaheed Minar";
             if (lower.Contains("bijoy_71")) return "Bijoy '71 Hall";
 
-            string name = Path.GetFileNameWithoutExtension(fileName);
+            string name = System.IO.Path.GetFileNameWithoutExtension(fileName);
             name = Regex.Replace(name, @"^\d+[\s_-]*", "");
             name = name.Replace('_', ' ').Replace('-', ' ').Trim();
-            if (string.IsNullOrEmpty(name)) return Path.GetFileNameWithoutExtension(fileName);
+            if (string.IsNullOrEmpty(name)) return System.IO.Path.GetFileNameWithoutExtension(fileName);
             return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(name);
+        }
+
+        private static string DetectCategory(string fileName)
+        {
+            string lower = fileName.ToLowerInvariant();
+            if (lower.Contains("science") || lower.Contains("admin") || lower.Contains("hall") || lower.Contains("gate"))
+                return "RU Buildings";
+            if (lower.Contains("sky") || lower.Contains("cloud") || lower.Contains("night"))
+                return "Sky & Clouds";
+            if (lower.Contains("tree") || lower.Contains("nature") || lower.Contains("garden") || lower.Contains("road"))
+                return "Nature";
+            return "Others";
         }
 
         private static BitmapImage LoadBitmap(string path, int decodeWidth)
@@ -266,10 +342,7 @@ namespace RUCampusTheme
             bmp.BeginInit();
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.UriSource = new Uri(path, UriKind.Absolute);
-            if (decodeWidth > 0)
-            {
-                bmp.DecodePixelWidth = decodeWidth;
-            }
+            if (decodeWidth > 0) bmp.DecodePixelWidth = decodeWidth;
             bmp.EndInit();
             bmp.Freeze();
             return bmp;
@@ -277,11 +350,10 @@ namespace RUCampusTheme
 
         private void LoadWallpapers()
         {
-            _wallpapers.Clear();
+            _allWallpapers.Clear();
             string sourceDir = Directory.Exists(_localWallpapersDir) && Directory.GetFiles(_localWallpapersDir).Length > 0
                 ? _localWallpapersDir
                 : _bundledWallpapersDir;
-
             if (!Directory.Exists(sourceDir)) return;
 
             string[] files = Directory.GetFiles(sourceDir);
@@ -289,12 +361,13 @@ namespace RUCampusTheme
 
             foreach (string file in files)
             {
-                string ext = Path.GetExtension(file).ToLowerInvariant();
+                string ext = System.IO.Path.GetExtension(file).ToLowerInvariant();
                 if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".bmp") continue;
 
                 try
                 {
-                    BitmapImage thumb = LoadBitmap(file, 360);
+                    string fileName = System.IO.Path.GetFileName(file);
+                    BitmapImage thumb = LoadBitmap(file, 400);
                     string resText = "16:9 HD";
                     using (FileStream fs = File.OpenRead(file))
                     {
@@ -306,12 +379,13 @@ namespace RUCampusTheme
                         }
                     }
 
-                    _wallpapers.Add(new WallpaperItem
+                    _allWallpapers.Add(new WallpaperItem
                     {
-                        FileName = Path.GetFileName(file),
+                        FileName = fileName,
                         FullPath = file,
-                        Title = FriendlyTitleFromFileName(Path.GetFileName(file)),
+                        Title = FriendlyTitleFromFileName(fileName),
                         ResolutionText = resText,
+                        Category = DetectCategory(fileName),
                         Thumbnail = thumb
                     });
                 }
@@ -319,396 +393,945 @@ namespace RUCampusTheme
             }
         }
 
-        private UIElement BuildLayout()
+        private UIElement BuildRootShell()
         {
-            DockPanel shell = new DockPanel { LastChildFill = true };
+            Grid outer = new Grid();
+            outer.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) });
+            outer.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
-            UIElement header = BuildHeader();
-            DockPanel.SetDock(header, Dock.Top);
-            shell.Children.Add(header);
+            UIElement titleBar = BuildCustomTitleBar();
+            Grid.SetRow(titleBar, 0);
+            outer.Children.Add(titleBar);
 
-            ScrollViewer scroll = new ScrollViewer
+            Grid body = new Grid();
+            body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(168) });
+            body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            UIElement sidebar = BuildSidebar();
+            Grid.SetColumn(sidebar, 0);
+            body.Children.Add(sidebar);
+
+            Grid mainArea = new Grid();
+            mainArea.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            mainArea.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+            UIElement topActionBar = BuildTopSearchAndApplyBar();
+            Grid.SetRow(topActionBar, 0);
+            mainArea.Children.Add(topActionBar);
+
+            _mainScroll = new ScrollViewer
             {
                 VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
             };
 
-            StackPanel body = new StackPanel
+            StackPanel contentStack = new StackPanel { Margin = new Thickness(18, 2, 22, 22) };
+            _heroSection = BuildHeroBanner();
+            _categoryBar = BuildCategoryBar();
+            _cardGrid = new UniformGrid { Columns = 3, Margin = new Thickness(-6, 4, -6, 6) };
+            _settingsPanel = BuildSettingsPanel();
+            _aboutPanel = BuildAboutPanel();
+
+            contentStack.Children.Add(_heroSection);
+            contentStack.Children.Add(_categoryBar);
+            contentStack.Children.Add(_cardGrid);
+            contentStack.Children.Add(_settingsPanel);
+            contentStack.Children.Add(_aboutPanel);
+
+            _mainScroll.Content = contentStack;
+            Grid.SetRow(_mainScroll, 1);
+            mainArea.Children.Add(_mainScroll);
+
+            Grid.SetColumn(mainArea, 1);
+            body.Children.Add(mainArea);
+
+            Grid.SetRow(body, 1);
+            outer.Children.Add(body);
+
+            // Auto-vanishing toast overlay
+            _toastOverlay = BuildToastOverlay();
+            Grid.SetRowSpan(_toastOverlay, 2);
+            Panel.SetZIndex(_toastOverlay, 100);
+            outer.Children.Add(_toastOverlay);
+
+            Border outerBorder = new Border
             {
-                Margin = new Thickness(24, 18, 24, 24)
+                BorderBrush = Freeze(new SolidColorBrush(Color.FromRgb(28, 56, 108))),
+                BorderThickness = new Thickness(1),
+                Child = outer
             };
-
-            body.Children.Add(BuildHeroSlideshowCard());
-            body.Children.Add(BuildSectionLabel("CAMPUS GALLERY  —  CLICK ANY CARD TO SELECT"));
-            body.Children.Add(BuildCardGallery());
-            body.Children.Add(BuildSectionLabel("THEME & SLIDESHOW SETTINGS"));
-            body.Children.Add(BuildOptionsCard());
-            body.Children.Add(BuildActionBar());
-            body.Children.Add(BuildStatusBar());
-
-            scroll.Content = body;
-            shell.Children.Add(scroll);
-            return shell;
+            return outerBorder;
         }
 
-        private UIElement BuildHeader()
+        private UIElement BuildCustomTitleBar()
         {
-            Border headerBar = new Border
+            Border bar = new Border { Background = TitleBarBrush };
+            bar.MouseLeftButtonDown += delegate(object s, MouseButtonEventArgs e)
             {
-                Background = PrimaryGradient,
-                Padding = new Thickness(24, 14, 24, 14),
-                Effect = Freeze(new DropShadowEffect
+                if (e.ClickCount == 2)
                 {
-                    Color = Color.FromRgb(79, 70, 229),
-                    BlurRadius = 16,
-                    ShadowDepth = 3,
-                    Opacity = 0.25,
-                    Direction = 270
-                })
+                    WindowState = (WindowState == WindowState.Maximized) ? WindowState.Normal : WindowState.Maximized;
+                }
+                else
+                {
+                    DragMove();
+                }
             };
 
-            Grid grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid g = new Grid { Margin = new Thickness(14, 0, 6, 0) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-            string logoPath = Path.Combine(_baseDir, "Assets", "Square150x150Logo.png");
+            StackPanel left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            string logoPath = System.IO.Path.Combine(_baseDir, "Assets", "Square44x44Logo.png");
             if (File.Exists(logoPath))
             {
-                Border iconBorder = new Border
+                left.Children.Add(new Image
                 {
-                    Width = 44,
-                    Height = 44,
-                    CornerRadius = new CornerRadius(10),
-                    ClipToBounds = true,
-                    Margin = new Thickness(0, 0, 14, 0),
-                    BorderBrush = GlassBorderBrush,
-                    BorderThickness = new Thickness(1.5)
-                };
-                iconBorder.Child = new Image
-                {
-                    Source = LoadBitmap(logoPath, 96),
-                    Stretch = Stretch.UniformToFill
-                };
-                Grid.SetColumn(iconBorder, 0);
-                grid.Children.Add(iconBorder);
+                    Source = LoadBitmap(logoPath, 44),
+                    Width = 18,
+                    Height = 18,
+                    Margin = new Thickness(0, 0, 8, 0)
+                });
             }
-
-            StackPanel titleStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            titleStack.Children.Add(new TextBlock
+            left.Children.Add(new TextBlock
             {
                 Text = "RU Campus Windows Theme",
-                FontSize = 20,
-                FontWeight = FontWeights.Bold,
-                Foreground = WhiteBrush
-            });
-            titleStack.Children.Add(new TextBlock
-            {
-                Text = "University of Rajshahi  •  v1.5.0.1",
-                FontSize = 12,
-                Foreground = Freeze(new SolidColorBrush(Color.FromArgb(225, 255, 255, 255))),
-                Margin = new Thickness(0, 1, 0, 0)
-            });
-            Grid.SetColumn(titleStack, 1);
-            grid.Children.Add(titleStack);
-
-            StackPanel rightActions = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-
-            Border badge = new Border
-            {
-                Background = GlassBrush,
-                BorderBrush = GlassBorderBrush,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(11, 6, 11, 6),
-                Margin = new Thickness(0, 0, 8, 0)
-            };
-            _badgeText = new TextBlock
-            {
-                Text = _wallpapers.Count + " Wallpapers",
-                FontSize = 12,
+                FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = WhiteBrush
-            };
-            badge.Child = _badgeText;
-            rightActions.Children.Add(badge);
+                Foreground = WhiteBrush,
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            Grid.SetColumn(left, 0);
+            g.Children.Add(left);
 
-            Button settingsHeaderBtn = CreateFlatButton(
-                "Themes Settings",
-                GlassBrush, GlassHoverBrush, GlassBorderBrush, WhiteBrush, 130, 32, 8);
-            settingsHeaderBtn.FontSize = 12;
-            settingsHeaderBtn.Click += OnOpenSettingsClick;
-            rightActions.Children.Add(settingsHeaderBtn);
+            StackPanel winBtns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            Button minBtn = CreateTitleBtn("—", false);
+            minBtn.Click += delegate { WindowState = WindowState.Minimized; };
+            Button maxBtn = CreateTitleBtn("□", false);
+            maxBtn.Click += delegate { WindowState = (WindowState == WindowState.Maximized) ? WindowState.Normal : WindowState.Maximized; };
+            Button closeBtn = CreateTitleBtn("✕", true);
+            closeBtn.Click += delegate { Close(); };
+            winBtns.Children.Add(minBtn);
+            winBtns.Children.Add(maxBtn);
+            winBtns.Children.Add(closeBtn);
+            Grid.SetColumn(winBtns, 2);
+            g.Children.Add(winBtns);
 
-            Grid.SetColumn(rightActions, 2);
-            grid.Children.Add(rightActions);
-
-            headerBar.Child = grid;
-            return headerBar;
+            bar.Child = g;
+            return bar;
         }
 
-        private UIElement BuildSectionLabel(string text)
+        private static Button CreateTitleBtn(string symbol, bool isClose)
         {
-            return new TextBlock
+            Button btn = new Button
             {
-                Text = text,
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                Foreground = IndigoBrush,
-                Margin = new Thickness(2, 4, 0, 8)
+                Content = symbol,
+                Width = 38,
+                Height = 28,
+                FontSize = 12,
+                Foreground = MutedBrush,
+                Background = TransparentBrush,
+                BorderThickness = new Thickness(0),
+                Cursor = Cursors.Hand
             };
+            ControlTemplate tpl = new ControlTemplate(typeof(Button));
+            FrameworkElementFactory b = new FrameworkElementFactory(typeof(Border));
+            b.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+            b.SetValue(Border.CornerRadiusProperty, new CornerRadius(5));
+            FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            b.AppendChild(cp);
+            tpl.VisualTree = b;
+            btn.Template = tpl;
+
+            Brush hoverBg = Freeze(new SolidColorBrush(isClose ? Color.FromRgb(220, 38, 38) : Color.FromArgb(40, 255, 255, 255)));
+            btn.MouseEnter += delegate { btn.Background = hoverBg; btn.Foreground = WhiteBrush; };
+            btn.MouseLeave += delegate { btn.Background = TransparentBrush; btn.Foreground = MutedBrush; };
+            return btn;
         }
 
-        private UIElement BuildHeroSlideshowCard()
+        private UIElement BuildSidebar()
+        {
+            Border side = new Border
+            {
+                Background = SidebarBgBrush,
+                BorderBrush = Freeze(new SolidColorBrush(Color.FromArgb(90, 56, 130, 246))),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(14),
+                Margin = new Thickness(12, 8, 4, 14),
+                Padding = new Thickness(10, 16, 10, 14)
+            };
+
+            DockPanel dp = new DockPanel { LastChildFill = true };
+
+            // Top RU Emblem
+            StackPanel brand = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 2, 0, 18) };
+            Border emblem = new Border
+            {
+                Width = 60,
+                Height = 60,
+                CornerRadius = new CornerRadius(30),
+                BorderBrush = Freeze(new SolidColorBrush(Color.FromArgb(140, 255, 255, 255))),
+                BorderThickness = new Thickness(1.5),
+                ClipToBounds = true,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 0, 0, 6)
+            };
+            string logoPath = System.IO.Path.Combine(_baseDir, "Assets", "Square150x150Logo.png");
+            if (File.Exists(logoPath))
+            {
+                emblem.Child = new Image { Source = LoadBitmap(logoPath, 120), Stretch = Stretch.UniformToFill };
+            }
+            else
+            {
+                emblem.Child = new TextBlock { Text = "RU", FontSize = 20, FontWeight = FontWeights.Bold, Foreground = WhiteBrush, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            }
+            brand.Children.Add(emblem);
+            brand.Children.Add(new TextBlock
+            {
+                Text = "RU",
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                Foreground = WhiteBrush,
+                HorizontalAlignment = HorizontalAlignment.Center
+            });
+            DockPanel.SetDock(brand, Dock.Top);
+            dp.Children.Add(brand);
+
+            // Bottom version tag
+            TextBlock verLabel = new TextBlock
+            {
+                Text = "v1.5.0.2  •  RU Theme",
+                FontSize = 10.5,
+                Foreground = Freeze(new SolidColorBrush(Color.FromArgb(150, 148, 163, 184))),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+            DockPanel.SetDock(verLabel, Dock.Bottom);
+            dp.Children.Add(verLabel);
+
+            StackPanel nav = new StackPanel();
+            AddNavItem(nav, "Home", "⌂");
+            AddNavItem(nav, "Themes", "🎨");
+            AddNavItem(nav, "Wallpapers", "▣");
+            AddNavItem(nav, "Settings", "⚙");
+            AddNavItem(nav, "About", "ⓘ");
+            dp.Children.Add(nav);
+
+            side.Child = dp;
+            return side;
+        }
+
+        private void AddNavItem(StackPanel host, string name, string icon)
+        {
+            Button btn = new Button
+            {
+                Content = icon + "   " + name,
+                Height = 38,
+                Margin = new Thickness(0, 0, 0, 6),
+                Padding = new Thickness(14, 0, 10, 0),
+                FontSize = 13,
+                FontWeight = FontWeights.SemiBold,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Foreground = MutedBrush,
+                Background = TransparentBrush,
+                BorderThickness = new Thickness(0),
+                Cursor = Cursors.Hand
+            };
+
+            ControlTemplate tpl = new ControlTemplate(typeof(Button));
+            FrameworkElementFactory b = new FrameworkElementFactory(typeof(Border));
+            b.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+            b.SetValue(Border.CornerRadiusProperty, new CornerRadius(10));
+            b.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+            FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Left);
+            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            b.AppendChild(cp);
+            tpl.VisualTree = b;
+            btn.Template = tpl;
+
+            string key = name;
+            btn.Click += delegate { SwitchNav(key); };
+            btn.MouseEnter += delegate
+            {
+                if (_activeNav != key)
+                {
+                    btn.Background = Freeze(new SolidColorBrush(Color.FromArgb(40, 255, 255, 255)));
+                    btn.Foreground = WhiteBrush;
+                }
+            };
+            btn.MouseLeave += delegate
+            {
+                if (_activeNav != key)
+                {
+                    btn.Background = TransparentBrush;
+                    btn.Foreground = MutedBrush;
+                }
+            };
+
+            _navButtons[name] = btn;
+            host.Children.Add(btn);
+            UpdateNavStyles();
+        }
+
+        private void SwitchNav(string name)
+        {
+            _activeNav = name;
+            UpdateNavStyles();
+
+            bool showGallery = (name == "Home" || name == "Themes" || name == "Wallpapers");
+            _heroSection.Visibility = (name == "Home" || name == "Themes") ? Visibility.Visible : Visibility.Collapsed;
+            _categoryBar.Visibility = showGallery ? Visibility.Visible : Visibility.Collapsed;
+            _cardGrid.Visibility = showGallery ? Visibility.Visible : Visibility.Collapsed;
+            _settingsPanel.Visibility = (name == "Settings" || name == "Themes") ? Visibility.Visible : Visibility.Collapsed;
+            _aboutPanel.Visibility = (name == "About") ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void UpdateNavStyles()
+        {
+            foreach (KeyValuePair<string, Button> kv in _navButtons)
+            {
+                bool active = (kv.Key == _activeNav);
+                kv.Value.Background = active ? ActivePillGradient : TransparentBrush;
+                kv.Value.Foreground = active ? WhiteBrush : MutedBrush;
+                kv.Value.Effect = active ? GlowShadow(Color.FromRgb(14, 165, 233), 14, 0.45) : null;
+            }
+        }
+
+        private UIElement BuildTopSearchAndApplyBar()
+        {
+            Grid g = new Grid { Margin = new Thickness(18, 10, 22, 8) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(240) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            Border searchBorder = new Border
+            {
+                Background = GlassDarkBrush,
+                BorderBrush = PillBorderBrush,
+                BorderThickness = new Thickness(1.2),
+                CornerRadius = new CornerRadius(19),
+                Height = 36,
+                Padding = new Thickness(14, 0, 12, 0)
+            };
+            Grid sg = new Grid();
+            sg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            sg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            TextBlock searchIcon = new TextBlock
+            {
+                Text = "⌕",
+                FontSize = 15,
+                Foreground = MutedBrush,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 8, 2)
+            };
+            _searchBox = new TextBox
+            {
+                Background = TransparentBrush,
+                BorderThickness = new Thickness(0),
+                Foreground = WhiteBrush,
+                CaretBrush = WhiteBrush,
+                FontSize = 12.5,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                ToolTip = "Search wallpapers..."
+            };
+            _searchBox.TextChanged += delegate
+            {
+                _searchQuery = _searchBox.Text.Trim();
+                ApplyFilterAndRefresh();
+            };
+            Grid.SetColumn(searchIcon, 0);
+            Grid.SetColumn(_searchBox, 1);
+            sg.Children.Add(searchIcon);
+            sg.Children.Add(_searchBox);
+            searchBorder.Child = sg;
+            Grid.SetColumn(searchBorder, 1);
+            g.Children.Add(searchBorder);
+
+            _applyButton = new Button
+            {
+                Content = "🎨  Apply Theme",
+                Height = 36,
+                MinWidth = 148,
+                Padding = new Thickness(18, 0, 18, 0),
+                FontSize = 13,
+                FontWeight = FontWeights.Bold,
+                Foreground = WhiteBrush,
+                Background = ApplyBtnGradient,
+                BorderThickness = new Thickness(0),
+                Cursor = Cursors.Hand,
+                Effect = GlowShadow(Color.FromRgb(56, 189, 248), 16, 0.45)
+            };
+            ControlTemplate applyTpl = new ControlTemplate(typeof(Button));
+            FrameworkElementFactory ab = new FrameworkElementFactory(typeof(Border));
+            ab.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+            ab.SetValue(Border.CornerRadiusProperty, new CornerRadius(18));
+            ab.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+            FrameworkElementFactory acp = new FrameworkElementFactory(typeof(ContentPresenter));
+            acp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            acp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            ab.AppendChild(acp);
+            applyTpl.VisualTree = ab;
+            _applyButton.Template = applyTpl;
+            _applyButton.MouseEnter += delegate { _applyButton.Opacity = 0.9; };
+            _applyButton.MouseLeave += delegate { _applyButton.Opacity = 1.0; };
+            _applyButton.Click += OnApplyThemeClick;
+            Grid.SetColumn(_applyButton, 3);
+            g.Children.Add(_applyButton);
+
+            return g;
+        }
+
+        private Border BuildHeroBanner()
         {
             Border card = new Border
             {
-                Background = CardBrush,
-                BorderBrush = BorderIndigoBrush,
-                BorderThickness = new Thickness(1.5),
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(16),
+                BorderBrush = CardBorderBrush,
+                BorderThickness = new Thickness(1.2),
+                Height = 250,
                 ClipToBounds = true,
-                Height = 290,
-                Margin = new Thickness(0, 0, 0, 16),
-                Effect = CardShadow()
+                Margin = new Thickness(0, 0, 0, 14),
+                Effect = GlowShadow(Color.FromRgb(14, 165, 233), 20, 0.16)
             };
 
-            Grid container = new Grid();
+            Grid grid = new Grid();
 
-            _heroImageA = new Image
-            {
-                Stretch = Stretch.UniformToFill,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Opacity = 1.0
-            };
-            _heroImageB = new Image
-            {
-                Stretch = Stretch.UniformToFill,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-                Opacity = 0.0
-            };
+            _heroImageA = new Image { Stretch = Stretch.UniformToFill, Opacity = 1.0 };
+            _heroImageB = new Image { Stretch = Stretch.UniformToFill, Opacity = 0.0 };
             RenderOptions.SetBitmapScalingMode(_heroImageA, BitmapScalingMode.HighQuality);
             RenderOptions.SetBitmapScalingMode(_heroImageB, BitmapScalingMode.HighQuality);
-            container.Children.Add(_heroImageA);
-            container.Children.Add(_heroImageB);
+            grid.Children.Add(_heroImageA);
+            grid.Children.Add(_heroImageB);
 
-            // Top-right slideshow counter pill
-            Border counterPill = new Border
+            // Left navy fade so title/info stays super crisp over any photo
+            LinearGradientBrush leftFade = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
+            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(245, 7, 20, 46), 0.0));
+            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(215, 7, 20, 46), 0.34));
+            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(40, 7, 20, 46), 0.62));
+            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 7, 20, 46), 1.0));
+            leftFade.Freeze();
+            grid.Children.Add(new Border { Background = leftFade });
+
+            StackPanel heroText = new StackPanel
             {
-                Background = Freeze(new SolidColorBrush(Color.FromArgb(155, 15, 23, 42))),
-                CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(10, 4, 10, 4),
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(14)
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(24, 10, 0, 10),
+                MaxWidth = 340,
+                HorizontalAlignment = HorizontalAlignment.Left
             };
-            _heroCounterText = new TextBlock
+            heroText.Children.Add(new TextBlock
             {
-                FontSize = 11.5,
-                FontWeight = FontWeights.SemiBold,
+                Text = "RU Campus",
+                FontSize = 30,
+                FontWeight = FontWeights.ExtraBold,
                 Foreground = WhiteBrush
-            };
-            counterPill.Child = _heroCounterText;
-            container.Children.Add(counterPill);
-
-            // Bottom gradient scrim + controls
-            LinearGradientBrush scrim = new LinearGradientBrush
+            });
+            heroText.Children.Add(new TextBlock
             {
-                StartPoint = new Point(0, 0),
-                EndPoint = new Point(0, 1)
-            };
-            scrim.GradientStops.Add(new GradientStop(Color.FromArgb(0, 15, 23, 42), 0.0));
-            scrim.GradientStops.Add(new GradientStop(Color.FromArgb(205, 15, 23, 42), 1.0));
-            scrim.Freeze();
-
-            Border overlay = new Border
+                Text = "Windows Theme",
+                FontSize = 28,
+                FontWeight = FontWeights.Bold,
+                Foreground = SkyBrush,
+                Margin = new Thickness(0, -4, 0, 6)
+            });
+            heroText.Children.Add(new TextBlock
             {
-                Background = scrim,
-                VerticalAlignment = VerticalAlignment.Bottom,
-                Padding = new Thickness(18, 42, 18, 14)
+                Text = "Feel the Rajshahi campus vibe on your Windows!",
+                FontSize = 12.5,
+                Foreground = MutedBrush,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 10)
+            });
+            heroText.Children.Add(new Border
+            {
+                Width = 92,
+                Height = 3,
+                CornerRadius = new CornerRadius(1.5),
+                Background = AccentLineGradient,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 0, 0, 14)
+            });
+
+            // Glass info pill inside hero
+            Border infoCard = new Border
+            {
+                Background = GlassDarkBrush,
+                BorderBrush = PillBorderBrush,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(12, 9, 14, 9),
+                HorizontalAlignment = HorizontalAlignment.Left
             };
-
-            Grid overlayGrid = new Grid();
-            overlayGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            overlayGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-            StackPanel caption = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
+            StackPanel infoStack = new StackPanel();
             _heroTitleText = new TextBlock
             {
-                FontSize = 19,
+                Text = "Loading...",
+                FontSize = 14.5,
                 FontWeight = FontWeights.Bold,
                 Foreground = WhiteBrush
             };
-            _heroMetaText = new TextBlock
+            infoStack.Children.Add(_heroTitleText);
+            infoStack.Children.Add(new TextBlock
             {
-                FontSize = 12,
-                Foreground = Freeze(new SolidColorBrush(Color.FromRgb(226, 232, 240))),
-                Margin = new Thickness(0, 2, 0, 0)
+                Text = "University of Rajshahi",
+                FontSize = 11.5,
+                Foreground = MutedBrush,
+                Margin = new Thickness(0, 1, 0, 5)
+            });
+            Border resBadge = new Border
+            {
+                Background = Freeze(new SolidColorBrush(Color.FromArgb(140, 14, 165, 233))),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(8, 2, 8, 2),
+                HorizontalAlignment = HorizontalAlignment.Left
             };
-            caption.Children.Add(_heroTitleText);
-            caption.Children.Add(_heroMetaText);
-            Grid.SetColumn(caption, 0);
-            overlayGrid.Children.Add(caption);
+            _heroResText = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = WhiteBrush };
+            resBadge.Child = _heroResText;
+            infoStack.Children.Add(resBadge);
+            infoCard.Child = infoStack;
+            heroText.Children.Add(infoCard);
 
-            StackPanel controls = new StackPanel
+            grid.Children.Add(heroText);
+
+            // Bottom-right slideshow arrows & dots
+            StackPanel navControls = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                VerticalAlignment = VerticalAlignment.Bottom
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(0, 0, 14, 12)
             };
-
-            Button prevBtn = CreateFlatButton("‹ Prev", GlassBrush, GlassHoverBrush, GlassBorderBrush, WhiteBrush, 68, 30, 8);
-            prevBtn.FontSize = 12;
-            prevBtn.Margin = new Thickness(0, 0, 6, 0);
+            Button prevBtn = CreateCircleBtn("‹");
             prevBtn.Click += delegate { StepSlideshow(-1); };
-
-            _playPauseBtn = CreateFlatButton("❚❚ Pause", GlassBrush, GlassHoverBrush, GlassBorderBrush, WhiteBrush, 82, 30, 8);
-            _playPauseBtn.FontSize = 12;
-            _playPauseBtn.Margin = new Thickness(0, 0, 6, 0);
-            _playPauseBtn.Click += delegate { ToggleSlideshowPlayback(); };
-
-            Button nextBtn = CreateFlatButton("Next ›", GlassBrush, GlassHoverBrush, GlassBorderBrush, WhiteBrush, 68, 30, 8);
-            nextBtn.FontSize = 12;
+            _dotsPanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(8, 0, 8, 0)
+            };
+            Button nextBtn = CreateCircleBtn("›");
             nextBtn.Click += delegate { StepSlideshow(1); };
 
-            controls.Children.Add(prevBtn);
-            controls.Children.Add(_playPauseBtn);
-            controls.Children.Add(nextBtn);
-            Grid.SetColumn(controls, 1);
-            overlayGrid.Children.Add(controls);
+            navControls.Children.Add(prevBtn);
+            navControls.Children.Add(_dotsPanel);
+            navControls.Children.Add(nextBtn);
+            grid.Children.Add(navControls);
 
-            overlay.Child = overlayGrid;
-            container.Children.Add(overlay);
-
-            card.Child = container;
+            card.Child = grid;
             return card;
         }
 
-        private UIElement BuildCardGallery()
+        private static Button CreateCircleBtn(string text)
         {
-            _cardGrid = new UniformGrid
+            Button btn = new Button
             {
-                Columns = 3,
-                Margin = new Thickness(-5, 0, -5, 14)
+                Content = text,
+                Width = 28,
+                Height = 28,
+                FontSize = 16,
+                FontWeight = FontWeights.Bold,
+                Foreground = WhiteBrush,
+                Background = GlassDarkBrush,
+                BorderBrush = PillBorderBrush,
+                BorderThickness = new Thickness(1),
+                Cursor = Cursors.Hand
             };
-            RebuildCardGallery();
-            return _cardGrid;
+            ControlTemplate tpl = new ControlTemplate(typeof(Button));
+            FrameworkElementFactory b = new FrameworkElementFactory(typeof(Border));
+            b.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+            b.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
+            b.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
+            b.SetValue(Border.CornerRadiusProperty, new CornerRadius(14));
+            FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
+            cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+            cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+            cp.SetValue(FrameworkElement.MarginProperty, new Thickness(0, -2, 0, 0));
+            b.AppendChild(cp);
+            tpl.VisualTree = b;
+            btn.Template = tpl;
+            btn.MouseEnter += delegate { btn.Background = ActivePillGradient; };
+            btn.MouseLeave += delegate { btn.Background = GlassDarkBrush; };
+            return btn;
         }
 
-        private void RebuildCardGallery()
+        private StackPanel BuildCategoryBar()
         {
-            if (_cardGrid == null) return;
-            _cardGrid.Children.Clear();
+            StackPanel panel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, 0, 0, 12)
+            };
 
-            for (int i = 0; i < _wallpapers.Count; i++)
+            string[] cats = new[] { "Campus Gallery", "RU Buildings", "Nature", "Sky & Clouds", "Others" };
+            foreach (string c in cats)
+            {
+                string cat = c;
+                Button btn = new Button
+                {
+                    Content = cat,
+                    Height = 32,
+                    Padding = new Thickness(16, 0, 16, 0),
+                    Margin = new Thickness(0, 0, 8, 0),
+                    FontSize = 12,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = WhiteBrush,
+                    Background = PillBgBrush,
+                    BorderBrush = PillBorderBrush,
+                    BorderThickness = new Thickness(1),
+                    Cursor = Cursors.Hand
+                };
+                ControlTemplate tpl = new ControlTemplate(typeof(Button));
+                FrameworkElementFactory b = new FrameworkElementFactory(typeof(Border));
+                b.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
+                b.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
+                b.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
+                b.SetValue(Border.CornerRadiusProperty, new CornerRadius(16));
+                b.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
+                FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
+                cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+                cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
+                b.AppendChild(cp);
+                tpl.VisualTree = b;
+                btn.Template = tpl;
+
+                btn.Click += delegate
+                {
+                    _activeCategory = cat;
+                    UpdateCategoryStyles();
+                    ApplyFilterAndRefresh();
+                };
+                _catButtons[cat] = btn;
+                panel.Children.Add(btn);
+            }
+            UpdateCategoryStyles();
+            return panel;
+        }
+
+        private void UpdateCategoryStyles()
+        {
+            foreach (KeyValuePair<string, Button> kv in _catButtons)
+            {
+                bool active = (kv.Key == _activeCategory);
+                kv.Value.Background = active ? ActivePillGradient : PillBgBrush;
+                kv.Value.BorderBrush = active ? SkyBrush : PillBorderBrush;
+                kv.Value.Foreground = active ? WhiteBrush : MutedBrush;
+                kv.Value.Effect = active ? GlowShadow(Color.FromRgb(14, 165, 233), 10, 0.35) : null;
+            }
+        }
+
+        private void ApplyFilterAndRefresh()
+        {
+            _filteredWallpapers.Clear();
+            foreach (WallpaperItem wp in _allWallpapers)
+            {
+                bool catMatch = (_activeCategory == "Campus Gallery") || (wp.Category == _activeCategory);
+                bool searchMatch = string.IsNullOrEmpty(_searchQuery) ||
+                    wp.Title.IndexOf(_searchQuery, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    wp.FileName.IndexOf(_searchQuery, StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (catMatch && searchMatch)
+                {
+                    _filteredWallpapers.Add(wp);
+                }
+            }
+
+            RebuildCardGrid();
+            RebuildDots();
+        }
+
+        private void RebuildCardGrid()
+        {
+            _cardGrid.Children.Clear();
+            if (_filteredWallpapers.Count == 0)
+            {
+                TextBlock empty = new TextBlock
+                {
+                    Text = "No wallpapers in this category yet.",
+                    Foreground = MutedBrush,
+                    FontSize = 13,
+                    Margin = new Thickness(8, 24, 8, 24)
+                };
+                _cardGrid.Children.Add(empty);
+                return;
+            }
+
+            for (int i = 0; i < _filteredWallpapers.Count; i++)
             {
                 int idx = i;
-                WallpaperItem item = _wallpapers[i];
+                WallpaperItem item = _filteredWallpapers[i];
+                bool isSel = (item == _selectedWallpaper);
 
                 Border card = new Border
                 {
-                    Background = CardBrush,
-                    BorderBrush = (item == _selectedWallpaper) ? IndigoBrush : BorderIndigoBrush,
-                    BorderThickness = new Thickness(item == _selectedWallpaper ? 2 : 1.25),
-                    CornerRadius = new CornerRadius(10),
-                    Margin = new Thickness(5, 0, 5, 10),
+                    Background = CardBgBrush,
+                    BorderBrush = isSel ? SkyBrush : CardBorderBrush,
+                    BorderThickness = new Thickness(isSel ? 2 : 1),
+                    CornerRadius = new CornerRadius(12),
+                    Height = 148,
+                    Margin = new Thickness(6),
                     ClipToBounds = true,
-                    Cursor = Cursors.Hand,
-                    Effect = CardShadow()
+                    Cursor = Cursors.Hand
                 };
 
-                StackPanel stack = new StackPanel();
-
-                Border imgHost = new Border
-                {
-                    Height = 104,
-                    ClipToBounds = true,
-                    Background = IndigoSoftBrush
-                };
-                Image img = new Image
-                {
-                    Source = item.Thumbnail,
-                    Stretch = Stretch.UniformToFill
-                };
+                Grid g = new Grid();
+                Image img = new Image { Source = item.Thumbnail, Stretch = Stretch.UniformToFill };
                 RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
-                imgHost.Child = img;
-                stack.Children.Add(imgHost);
+                g.Children.Add(img);
 
-                StackPanel meta = new StackPanel
+                LinearGradientBrush scrim = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
+                scrim.GradientStops.Add(new GradientStop(Color.FromArgb(0, 6, 16, 38), 0.35));
+                scrim.GradientStops.Add(new GradientStop(Color.FromArgb(225, 6, 16, 38), 1.0));
+                scrim.Freeze();
+
+                Border footer = new Border
                 {
-                    Margin = new Thickness(10, 8, 10, 8)
+                    Background = scrim,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    Padding = new Thickness(12, 24, 10, 10)
                 };
+                Grid fg = new Grid();
+                fg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                fg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                StackPanel meta = new StackPanel();
                 meta.Children.Add(new TextBlock
                 {
                     Text = item.Title,
                     FontSize = 12.5,
                     FontWeight = FontWeights.SemiBold,
-                    Foreground = TextDarkBrush,
+                    Foreground = WhiteBrush,
                     TextTrimming = TextTrimming.CharacterEllipsis
                 });
                 meta.Children.Add(new TextBlock
                 {
                     Text = item.ResolutionText,
-                    FontSize = 11,
-                    Foreground = TextMutedBrush,
-                    Margin = new Thickness(0, 1, 0, 0)
+                    FontSize = 10.5,
+                    Foreground = MutedBrush
                 });
-                stack.Children.Add(meta);
+                Grid.SetColumn(meta, 0);
+                fg.Children.Add(meta);
 
-                card.Child = stack;
-
-                card.MouseLeftButtonUp += delegate
+                Border quickIcon = new Border
                 {
-                    ShowWallpaperAtIndex(idx, true);
-                };
-                card.MouseEnter += delegate
-                {
-                    if (_selectedWallpaper != item)
+                    Width = 26,
+                    Height = 26,
+                    CornerRadius = new CornerRadius(13),
+                    Background = Freeze(new SolidColorBrush(Color.FromArgb(140, 15, 35, 72))),
+                    BorderBrush = PillBorderBrush,
+                    BorderThickness = new Thickness(1),
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    Child = new TextBlock
                     {
-                        card.BorderBrush = SkyHoverBrush;
-                        card.Background = IndigoSoftBrush;
+                        Text = "✓",
+                        FontSize = 11,
+                        Foreground = WhiteBrush,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
                     }
                 };
-                card.MouseLeave += delegate
-                {
-                    if (_selectedWallpaper != item)
-                    {
-                        card.BorderBrush = BorderIndigoBrush;
-                        card.Background = CardBrush;
-                    }
-                };
+                Grid.SetColumn(quickIcon, 1);
+                fg.Children.Add(quickIcon);
+
+                footer.Child = fg;
+                g.Children.Add(footer);
+                card.Child = g;
+
+                card.MouseLeftButtonUp += delegate { ShowWallpaperAtIndex(idx, true); };
+                card.MouseEnter += delegate { if (_selectedWallpaper != item) card.BorderBrush = CardHoverBorderBrush; };
+                card.MouseLeave += delegate { if (_selectedWallpaper != item) card.BorderBrush = CardBorderBrush; };
 
                 item.CardBorder = card;
                 _cardGrid.Children.Add(card);
             }
+        }
 
-            if (_badgeText != null)
+        private void RebuildDots()
+        {
+            if (_dotsPanel == null) return;
+            _dotsPanel.Children.Clear();
+            for (int i = 0; i < _filteredWallpapers.Count; i++)
             {
-                _badgeText.Text = _wallpapers.Count + " Wallpapers";
+                bool active = (i == _currentIndex);
+                Ellipse dot = new Ellipse
+                {
+                    Width = active ? 9 : 6,
+                    Height = active ? 9 : 6,
+                    Margin = new Thickness(3, 0, 3, 0),
+                    Fill = active ? SkyBrush : Freeze(new SolidColorBrush(Color.FromArgb(140, 255, 255, 255)))
+                };
+                _dotsPanel.Children.Add(dot);
             }
+        }
+
+        private Border BuildSettingsPanel()
+        {
+            Border panel = new Border
+            {
+                Background = CardBgBrush,
+                BorderBrush = CardBorderBrush,
+                BorderThickness = new Thickness(1.2),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(20, 18, 20, 18),
+                Margin = new Thickness(0, 6, 0, 12),
+                Visibility = Visibility.Collapsed
+            };
+
+            StackPanel stack = new StackPanel();
+            stack.Children.Add(new TextBlock
+            {
+                Text = "Slideshow & Theme Settings",
+                FontSize = 16,
+                FontWeight = FontWeights.Bold,
+                Foreground = WhiteBrush,
+                Margin = new Thickness(0, 0, 0, 14)
+            });
+
+            Grid grid = new Grid();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(14) });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            StackPanel p1 = new StackPanel();
+            p1.Children.Add(new TextBlock { Text = "Slideshow Interval", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = MutedBrush, Margin = new Thickness(0, 0, 0, 6) });
+            p1.Children.Add(_intervalCombo);
+            Grid.SetRow(p1, 0); Grid.SetColumn(p1, 0); grid.Children.Add(p1);
+
+            StackPanel p2 = new StackPanel();
+            p2.Children.Add(new TextBlock { Text = "Windows Color Mode", FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = MutedBrush, Margin = new Thickness(0, 0, 0, 6) });
+            p2.Children.Add(_modeCombo);
+            Grid.SetRow(p2, 0); Grid.SetColumn(p2, 2); grid.Children.Add(p2);
+
+            Grid.SetRow(_shuffleCheck, 2); Grid.SetColumn(_shuffleCheck, 0); grid.Children.Add(_shuffleCheck);
+            Grid.SetRow(_autoColorCheck, 2); Grid.SetColumn(_autoColorCheck, 2); grid.Children.Add(_autoColorCheck);
+
+            stack.Children.Add(grid);
+
+            Button openWinSettings = new Button
+            {
+                Content = "Open Windows Themes Settings",
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(0, 16, 0, 0),
+                Padding = new Thickness(16, 8, 16, 8),
+                Foreground = WhiteBrush,
+                Background = PillBgBrush,
+                BorderBrush = PillBorderBrush,
+                BorderThickness = new Thickness(1),
+                Cursor = Cursors.Hand
+            };
+            openWinSettings.Click += OnOpenSettingsClick;
+            stack.Children.Add(openWinSettings);
+
+            panel.Child = stack;
+            return panel;
+        }
+
+        private Border BuildAboutPanel()
+        {
+            Border panel = new Border
+            {
+                Background = CardBgBrush,
+                BorderBrush = CardBorderBrush,
+                BorderThickness = new Thickness(1.2),
+                CornerRadius = new CornerRadius(14),
+                Padding = new Thickness(24, 22, 24, 22),
+                Margin = new Thickness(0, 6, 0, 12),
+                Visibility = Visibility.Collapsed
+            };
+            StackPanel sp = new StackPanel();
+            sp.Children.Add(new TextBlock { Text = "RU Campus Windows Theme", FontSize = 20, FontWeight = FontWeights.Bold, Foreground = WhiteBrush });
+            sp.Children.Add(new TextBlock { Text = "Version 1.5.0.2  •  Publisher: Salim Hosen Shohan", FontSize = 13, Foreground = SkyBrush, Margin = new Thickness(0, 4, 0, 12) });
+            sp.Children.Add(new TextBlock
+            {
+                Text = "A lightweight Windows 10/11 desktop theme app featuring scenic photography of the University of Rajshahi campus. Click Apply Theme to activate your chosen wallpaper, slideshow interval, and color mode immediately.",
+                FontSize = 13,
+                Foreground = MutedBrush,
+                TextWrapping = TextWrapping.Wrap,
+                LineHeight = 20
+            });
+            panel.Child = sp;
+            return panel;
+        }
+
+        private Border BuildToastOverlay()
+        {
+            Border toast = new Border
+            {
+                Background = ToastSuccessBg,
+                BorderBrush = SkyBrush,
+                BorderThickness = new Thickness(1.5),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(20, 12, 22, 12),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(0, 0, 0, 28),
+                Opacity = 0,
+                IsHitTestVisible = false,
+                Visibility = Visibility.Collapsed,
+                Effect = GlowShadow(Color.FromRgb(14, 165, 233), 24, 0.5)
+            };
+
+            StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            sp.Children.Add(new TextBlock
+            {
+                Text = "✓",
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                Foreground = SkyBrush,
+                Margin = new Thickness(0, 0, 12, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            StackPanel txt = new StackPanel();
+            _toastTitle = new TextBlock { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = WhiteBrush };
+            _toastSub = new TextBlock { FontSize = 11.5, Foreground = MutedBrush, Margin = new Thickness(0, 1, 0, 0) };
+            txt.Children.Add(_toastTitle);
+            txt.Children.Add(_toastSub);
+            sp.Children.Add(txt);
+            toast.Child = sp;
+            return toast;
+        }
+
+        private void ShowToast(string title, string subtitle, bool isError)
+        {
+            _toastTitle.Text = title;
+            _toastSub.Text = subtitle;
+            _toastOverlay.Background = isError ? ToastErrorBg : ToastSuccessBg;
+            _toastOverlay.BorderBrush = isError ? Freeze(new SolidColorBrush(Color.FromRgb(239, 68, 68))) : SkyBrush;
+            _toastOverlay.Visibility = Visibility.Visible;
+
+            DoubleAnimation fadeIn = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(180));
+            _toastOverlay.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+
+            if (_toastTimer != null) _toastTimer.Stop();
+            _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1800) };
+            _toastTimer.Tick += delegate
+            {
+                _toastTimer.Stop();
+                DoubleAnimation fadeOut = new DoubleAnimation(1.0, 0.0, TimeSpan.FromMilliseconds(320));
+                fadeOut.Completed += delegate { _toastOverlay.Visibility = Visibility.Collapsed; };
+                _toastOverlay.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+            };
+            _toastTimer.Start();
         }
 
         private void ShowWallpaperAtIndex(int index, bool animate)
         {
-            if (_wallpapers.Count == 0) return;
-            _currentIndex = ((index % _wallpapers.Count) + _wallpapers.Count) % _wallpapers.Count;
-            WallpaperItem item = _wallpapers[_currentIndex];
+            if (_filteredWallpapers.Count == 0) return;
+            _currentIndex = ((index % _filteredWallpapers.Count) + _filteredWallpapers.Count) % _filteredWallpapers.Count;
+            WallpaperItem item = _filteredWallpapers[_currentIndex];
             _selectedWallpaper = item;
 
             BitmapImage fullBmp;
-            try
-            {
-                fullBmp = LoadBitmap(item.FullPath, 1280);
-            }
-            catch
-            {
-                fullBmp = item.Thumbnail;
-            }
+            try { fullBmp = LoadBitmap(item.FullPath, 1280); }
+            catch { fullBmp = item.Thumbnail; }
 
             Image incoming = _showLayerA ? _heroImageB : _heroImageA;
             Image outgoing = _showLayerA ? _heroImageA : _heroImageB;
@@ -717,11 +1340,11 @@ namespace RUCampusTheme
 
             if (animate)
             {
-                DoubleAnimation fadeIn = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(480))
+                DoubleAnimation fadeIn = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(460))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };
-                DoubleAnimation fadeOut = new DoubleAnimation(1.0, 0.0, TimeSpan.FromMilliseconds(480))
+                DoubleAnimation fadeOut = new DoubleAnimation(1.0, 0.0, TimeSpan.FromMilliseconds(460))
                 {
                     EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
                 };
@@ -737,28 +1360,24 @@ namespace RUCampusTheme
             }
 
             _heroTitleText.Text = item.Title;
-            _heroMetaText.Text = item.ResolutionText + "  •  Selected as starting wallpaper";
-            _heroCounterText.Text = (_currentIndex + 1) + " / " + _wallpapers.Count;
+            _heroResText.Text = item.ResolutionText;
 
-            foreach (WallpaperItem wp in _wallpapers)
+            foreach (WallpaperItem wp in _filteredWallpapers)
             {
                 if (wp.CardBorder == null) continue;
                 bool active = (wp == item);
-                wp.CardBorder.BorderBrush = active ? IndigoBrush : BorderIndigoBrush;
-                wp.CardBorder.BorderThickness = new Thickness(active ? 2 : 1.25);
-                wp.CardBorder.Background = active ? IndigoSoftBrush : CardBrush;
+                wp.CardBorder.BorderBrush = active ? SkyBrush : CardBorderBrush;
+                wp.CardBorder.BorderThickness = new Thickness(active ? 2 : 1);
             }
+            RebuildDots();
         }
 
         private void StartSlideshowTimer()
         {
-            _slideshowTimer = new DispatcherTimer
-            {
-                Interval = TimeSpan.FromSeconds(4.5)
-            };
+            _slideshowTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5.0) };
             _slideshowTimer.Tick += delegate
             {
-                if (_isPlaying && _wallpapers.Count > 1)
+                if (_isPlaying && _filteredWallpapers.Count > 1 && _heroSection.Visibility == Visibility.Visible)
                 {
                     ShowWallpaperAtIndex(_currentIndex + 1, true);
                 }
@@ -769,245 +1388,10 @@ namespace RUCampusTheme
         private void StepSlideshow(int delta)
         {
             ShowWallpaperAtIndex(_currentIndex + delta, true);
-            if (_slideshowTimer != null && _isPlaying)
+            if (_slideshowTimer != null)
             {
                 _slideshowTimer.Stop();
                 _slideshowTimer.Start();
-            }
-        }
-
-        private void ToggleSlideshowPlayback()
-        {
-            _isPlaying = !_isPlaying;
-            _playPauseBtn.Content = _isPlaying ? "❚❚ Pause" : "▶ Play";
-        }
-
-        private UIElement BuildOptionsCard()
-        {
-            Border card = new Border
-            {
-                Background = CardBrush,
-                BorderBrush = BorderIndigoBrush,
-                BorderThickness = new Thickness(1.25),
-                CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(18, 14, 18, 14),
-                Margin = new Thickness(0, 0, 0, 14),
-                Effect = CardShadow()
-            };
-
-            Grid grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(16) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(12) });
-            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-            StackPanel intervalPanel = new StackPanel();
-            intervalPanel.Children.Add(new TextBlock
-            {
-                Text = "Slideshow Interval",
-                FontSize = 12,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = TextDarkBrush,
-                Margin = new Thickness(0, 0, 0, 5)
-            });
-            _intervalCombo = new ComboBox
-            {
-                Height = 34,
-                FontSize = 13,
-                Padding = new Thickness(8, 4, 8, 4),
-                BorderBrush = BorderLightBrush,
-                Background = CardSoftBrush,
-                Foreground = TextDarkBrush
-            };
-            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 1 minute", Milliseconds = 60000, IsSlideshowEnabled = true });
-            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 10 minutes", Milliseconds = 600000, IsSlideshowEnabled = true });
-            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 30 minutes", Milliseconds = 1800000, IsSlideshowEnabled = true });
-            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 1 hour", Milliseconds = 3600000, IsSlideshowEnabled = true });
-            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 6 hours", Milliseconds = 21600000, IsSlideshowEnabled = true });
-            _intervalCombo.Items.Add(new IntervalOption { Label = "Every 1 day", Milliseconds = 86400000, IsSlideshowEnabled = true });
-            _intervalCombo.Items.Add(new IntervalOption { Label = "Single wallpaper (no slideshow)", Milliseconds = 0, IsSlideshowEnabled = false });
-            _intervalCombo.SelectedIndex = 2;
-            intervalPanel.Children.Add(_intervalCombo);
-            Grid.SetRow(intervalPanel, 0);
-            Grid.SetColumn(intervalPanel, 0);
-            grid.Children.Add(intervalPanel);
-
-            StackPanel modePanel = new StackPanel();
-            modePanel.Children.Add(new TextBlock
-            {
-                Text = "Windows Color Mode",
-                FontSize = 12,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = TextDarkBrush,
-                Margin = new Thickness(0, 0, 0, 5)
-            });
-            _modeCombo = new ComboBox
-            {
-                Height = 34,
-                FontSize = 13,
-                Padding = new Thickness(8, 4, 8, 4),
-                BorderBrush = BorderLightBrush,
-                Background = CardSoftBrush,
-                Foreground = TextDarkBrush
-            };
-            _modeCombo.Items.Add(new ModeOption { Label = "Dark Taskbar + Light Apps (Default)", AppMode = "Light", SystemMode = "Dark" });
-            _modeCombo.Items.Add(new ModeOption { Label = "Dark Mode (Taskbar & Apps)", AppMode = "Dark", SystemMode = "Dark" });
-            _modeCombo.Items.Add(new ModeOption { Label = "Light Mode (Taskbar & Apps)", AppMode = "Light", SystemMode = "Light" });
-            _modeCombo.SelectedIndex = 0;
-            modePanel.Children.Add(_modeCombo);
-            Grid.SetRow(modePanel, 0);
-            Grid.SetColumn(modePanel, 2);
-            grid.Children.Add(modePanel);
-
-            _shuffleCheck = new CheckBox
-            {
-                Content = "Shuffle slideshow wallpapers",
-                Foreground = TextDarkBrush,
-                FontSize = 12.5,
-                IsChecked = false,
-                VerticalContentAlignment = VerticalAlignment.Center
-            };
-            Grid.SetRow(_shuffleCheck, 2);
-            Grid.SetColumn(_shuffleCheck, 0);
-            grid.Children.Add(_shuffleCheck);
-
-            _autoColorCheck = new CheckBox
-            {
-                Content = "Auto-pick accent color from wallpaper",
-                Foreground = TextDarkBrush,
-                FontSize = 12.5,
-                IsChecked = true,
-                VerticalContentAlignment = VerticalAlignment.Center
-            };
-            Grid.SetRow(_autoColorCheck, 2);
-            Grid.SetColumn(_autoColorCheck, 2);
-            grid.Children.Add(_autoColorCheck);
-
-            card.Child = grid;
-            return card;
-        }
-
-        private static Button CreateFlatButton(string text, Brush background, Brush hoverBg, Brush borderBrush, Brush foreground, double minWidth, double height, double radius)
-        {
-            Button btn = new Button
-            {
-                Content = text,
-                MinWidth = minWidth,
-                Height = height,
-                Padding = new Thickness(14, 0, 14, 0),
-                FontSize = 13,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = foreground,
-                Background = background,
-                BorderBrush = borderBrush,
-                BorderThickness = new Thickness(1.25),
-                Cursor = Cursors.Hand
-            };
-
-            ControlTemplate template = new ControlTemplate(typeof(Button));
-            FrameworkElementFactory border = new FrameworkElementFactory(typeof(Border));
-            border.SetValue(Border.BackgroundProperty, new TemplateBindingExtension(Button.BackgroundProperty));
-            border.SetValue(Border.BorderBrushProperty, new TemplateBindingExtension(Button.BorderBrushProperty));
-            border.SetValue(Border.BorderThicknessProperty, new TemplateBindingExtension(Button.BorderThicknessProperty));
-            border.SetValue(Border.CornerRadiusProperty, new CornerRadius(radius));
-            border.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Button.PaddingProperty));
-
-            FrameworkElementFactory content = new FrameworkElementFactory(typeof(ContentPresenter));
-            content.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
-            content.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-            border.AppendChild(content);
-
-            template.VisualTree = border;
-            btn.Template = template;
-
-            btn.MouseEnter += delegate
-            {
-                if (btn.IsEnabled) btn.Background = hoverBg;
-            };
-            btn.MouseLeave += delegate
-            {
-                if (btn.IsEnabled) btn.Background = background;
-            };
-
-            return btn;
-        }
-
-        private UIElement BuildActionBar()
-        {
-            Grid grid = new Grid { Margin = new Thickness(0, 0, 0, 12) };
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            _applyButton = CreateFlatButton("Apply Theme", PrimaryGradient, PrimaryGradient, IndigoBrush, WhiteBrush, 185, 42, 9);
-            _applyButton.FontSize = 14;
-            _applyButton.Effect = Freeze(new DropShadowEffect
-            {
-                Color = Color.FromRgb(79, 70, 229),
-                BlurRadius = 12,
-                ShadowDepth = 3,
-                Opacity = 0.28,
-                Direction = 270
-            });
-            _applyButton.MouseEnter += delegate { if (_applyButton.IsEnabled) _applyButton.Opacity = 0.92; };
-            _applyButton.MouseLeave += delegate { if (_applyButton.IsEnabled) _applyButton.Opacity = 1.0; };
-            _applyButton.Click += OnApplyThemeClick;
-            Grid.SetColumn(_applyButton, 0);
-            grid.Children.Add(_applyButton);
-
-            Button settingsBtn = CreateFlatButton("Open Themes Settings", CardBrush, IndigoSoftBrush, BorderIndigoBrush, IndigoBrush, 185, 42, 9);
-            settingsBtn.FontSize = 13.5;
-            settingsBtn.Click += OnOpenSettingsClick;
-            Grid.SetColumn(settingsBtn, 2);
-            grid.Children.Add(settingsBtn);
-
-            return grid;
-        }
-
-        private UIElement BuildStatusBar()
-        {
-            _statusBar = new Border
-            {
-                Background = CardBrush,
-                BorderBrush = BorderIndigoBrush,
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(9),
-                Padding = new Thickness(14, 10, 14, 10)
-            };
-            _statusText = new TextBlock
-            {
-                Text = "Ready. Pick a wallpaper card, choose your slideshow interval, and click \"Apply Theme\".",
-                FontSize = 12.5,
-                Foreground = TextMutedBrush,
-                TextWrapping = TextWrapping.Wrap
-            };
-            _statusBar.Child = _statusText;
-            return _statusBar;
-        }
-
-        private void SetStatus(string message, bool isError, bool isSuccess = false)
-        {
-            _statusText.Text = message;
-            if (isError)
-            {
-                _statusBar.Background = ErrorBgBrush;
-                _statusBar.BorderBrush = ErrorBorderBrush;
-                _statusText.Foreground = ErrorTextBrush;
-            }
-            else if (isSuccess)
-            {
-                _statusBar.Background = SuccessBgBrush;
-                _statusBar.BorderBrush = SuccessBorderBrush;
-                _statusText.Foreground = SuccessTextBrush;
-            }
-            else
-            {
-                _statusBar.Background = CardBrush;
-                _statusBar.BorderBrush = BorderIndigoBrush;
-                _statusText.Foreground = TextMutedBrush;
             }
         }
 
@@ -1020,20 +1404,16 @@ namespace RUCampusTheme
             sb.AppendLine("DisplayName=" + ThemeDisplayName);
             sb.AppendLine("ThemeId=" + ThemeGuid);
             sb.AppendLine();
-            sb.AppendLine("; Computer - SHIDI_SERVER");
-            sb.AppendLine(@"[CLSID\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\DefaultIcon]");
+            sb.AppendLine("[CLSID\\{20D04FE0-3AEA-1069-A2D8-08002B30309D}\\DefaultIcon]");
             sb.AppendLine(@"DefaultValue=%SystemRoot%\System32\imageres.dll,-109");
             sb.AppendLine();
-            sb.AppendLine("; UsersFiles - SHIDI_USERFILES");
-            sb.AppendLine(@"[CLSID\{59031A47-3F72-44A7-89C5-5595FE6B30EE}\DefaultIcon]");
+            sb.AppendLine("[CLSID\\{59031A47-3F72-44A7-89C5-5595FE6B30EE}\\DefaultIcon]");
             sb.AppendLine(@"DefaultValue=%SystemRoot%\System32\imageres.dll,-123");
             sb.AppendLine();
-            sb.AppendLine("; Network - SHIDI_MYNETWORK");
-            sb.AppendLine(@"[CLSID\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\DefaultIcon]");
+            sb.AppendLine("[CLSID\\{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}\\DefaultIcon]");
             sb.AppendLine(@"DefaultValue=%SystemRoot%\System32\imageres.dll,-25");
             sb.AppendLine();
-            sb.AppendLine("; Recycle Bin - SHIDI_RECYCLERFULL SHIDI_RECYCLER");
-            sb.AppendLine(@"[CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\DefaultIcon]");
+            sb.AppendLine("[CLSID\\{645FF040-5081-101B-9F08-00AA002F954E}\\DefaultIcon]");
             sb.AppendLine(@"Full=%SystemRoot%\System32\imageres.dll,-54");
             sb.AppendLine(@"Empty=%SystemRoot%\System32\imageres.dll,-55");
             sb.AppendLine();
@@ -1075,7 +1455,6 @@ namespace RUCampusTheme
             sb.AppendLine("MTSM=RJSPBS");
             sb.AppendLine();
             sb.AppendLine("[Sounds]");
-            sb.AppendLine("; IDS_SCHEME_DEFAULT");
             sb.AppendLine("SchemeName=@mmres.dll,-800");
             if (interval.IsSlideshowEnabled)
             {
@@ -1128,41 +1507,35 @@ namespace RUCampusTheme
 
                 Directory.CreateDirectory(_localWallpapersDir);
 
-                foreach (WallpaperItem wp in _wallpapers)
+                foreach (WallpaperItem wp in _allWallpapers)
                 {
-                    string dest = Path.Combine(_localWallpapersDir, wp.FileName);
-                    if (!string.Equals(Path.GetFullPath(wp.FullPath), Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase))
+                    string dest = System.IO.Path.Combine(_localWallpapersDir, wp.FileName);
+                    if (!string.Equals(System.IO.Path.GetFullPath(wp.FullPath), System.IO.Path.GetFullPath(dest), StringComparison.OrdinalIgnoreCase))
                     {
                         File.Copy(wp.FullPath, dest, true);
                     }
                 }
 
-                string selectedDest = Path.Combine(_localWallpapersDir, _selectedWallpaper.FileName);
+                string selectedDest = System.IO.Path.Combine(_localWallpapersDir, _selectedWallpaper.FileName);
                 string themeContent = BuildThemeIniContent(selectedDest, interval, mode, shuffle, autoColor);
-                string targetThemePath = Path.Combine(_localThemeDir, ThemeFileName);
+                string targetThemePath = System.IO.Path.Combine(_localThemeDir, ThemeFileName);
                 File.WriteAllText(targetThemePath, themeContent, new UnicodeEncoding(false, true));
 
-                // Apply slideshow interval & color mode directly to Windows registry so they take effect immediately.
                 ApplySlideshowRegistry(interval, shuffle);
                 ApplyColorModeRegistry(mode);
 
-                ProcessStartInfo psi = new ProcessStartInfo(targetThemePath)
-                {
-                    UseShellExecute = true
-                };
-                Process.Start(psi);
+                Process.Start(new ProcessStartInfo(targetThemePath) { UseShellExecute = true });
 
                 if (!interval.IsSlideshowEnabled)
                 {
                     SystemParametersInfo(SPI_SETDESKWALLPAPER, 0, selectedDest, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
                 }
 
-                string intervalNote = interval.IsSlideshowEnabled ? (" (" + interval.Label + ")") : " (Single wallpaper)";
-                SetStatus("Applied! \"" + ThemeDisplayName + "\"" + intervalNote + " is now active in Windows Themes.", false, true);
+                ShowToast(ThemeDisplayName + " Applied!", _selectedWallpaper.Title + "  •  " + interval.Label, false);
             }
             catch (Exception ex)
             {
-                SetStatus("Failed to apply theme: " + ex.Message, true);
+                ShowToast("Apply Failed", ex.Message, true);
             }
         }
 
@@ -1174,11 +1547,10 @@ namespace RUCampusTheme
             }
             catch (Exception ex)
             {
-                SetStatus("Could not open Windows Themes Settings: " + ex.Message, true);
+                ShowToast("Could not open Settings", ex.Message, true);
             }
         }
 
-        // Silent background wallpaper sync from GitHub wallpapers.json (no popups or notifications).
         private void StartSilentWallpaperSync()
         {
             if (Interlocked.Exchange(ref _syncRunning, 1) == 1) return;
@@ -1188,12 +1560,12 @@ namespace RUCampusTheme
                 bool downloadedAny = false;
                 try
                 {
-                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;
                     Directory.CreateDirectory(_localWallpapersDir);
 
                     using (WebClient wc = new WebClient())
                     {
-                        wc.Headers.Add("User-Agent", "RUCampusWindowsTheme/1.5.0.1");
+                        wc.Headers.Add("User-Agent", "RUCampusWindowsTheme/1.5.0.2");
                         string json = wc.DownloadString(RemoteManifestUrl);
                         if (!string.IsNullOrEmpty(json))
                         {
@@ -1203,17 +1575,15 @@ namespace RUCampusTheme
 
                             foreach (Match m in entries)
                             {
-                                string rawFile = m.Groups[1].Value;
+                                string safeFile = System.IO.Path.GetFileName(m.Groups[1].Value);
                                 string url = m.Groups[2].Value;
-                                string safeFile = Path.GetFileName(rawFile);
                                 if (string.IsNullOrEmpty(safeFile)) continue;
 
-                                string ext = Path.GetExtension(safeFile).ToLowerInvariant();
+                                string ext = System.IO.Path.GetExtension(safeFile).ToLowerInvariant();
                                 if (ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".bmp") continue;
 
-                                string dest = Path.Combine(_localWallpapersDir, safeFile);
+                                string dest = System.IO.Path.Combine(_localWallpapersDir, safeFile);
                                 if (File.Exists(dest)) continue;
-
                                 if (!url.StartsWith("https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/", StringComparison.OrdinalIgnoreCase))
                                     continue;
 
@@ -1232,10 +1602,7 @@ namespace RUCampusTheme
                         }
                     }
                 }
-                catch
-                {
-                    // Silent by design: ignore network or offline errors.
-                }
+                catch { }
                 finally
                 {
                     Interlocked.Exchange(ref _syncRunning, 0);
@@ -1247,23 +1614,20 @@ namespace RUCampusTheme
                     {
                         string prevFile = _selectedWallpaper != null ? _selectedWallpaper.FileName : null;
                         LoadWallpapers();
+                        ApplyFilterAndRefresh();
                         if (!string.IsNullOrEmpty(prevFile))
                         {
-                            for (int i = 0; i < _wallpapers.Count; i++)
+                            for (int i = 0; i < _filteredWallpapers.Count; i++)
                             {
-                                if (string.Equals(_wallpapers[i].FileName, prevFile, StringComparison.OrdinalIgnoreCase))
+                                if (string.Equals(_filteredWallpapers[i].FileName, prevFile, StringComparison.OrdinalIgnoreCase))
                                 {
-                                    _selectedWallpaper = _wallpapers[i];
                                     _currentIndex = i;
+                                    _selectedWallpaper = _filteredWallpapers[i];
                                     break;
                                 }
                             }
                         }
-                        RebuildCardGallery();
-                        if (_wallpapers.Count > 0)
-                        {
-                            _heroCounterText.Text = (_currentIndex + 1) + " / " + _wallpapers.Count;
-                        }
+                        RebuildDots();
                     }));
                 }
             }))

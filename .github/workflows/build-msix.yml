@@ -66,11 +66,9 @@ jobs:
             - **`RU_Campus.deskthemepack`** — Standalone Windows theme pack (double-click directly on Windows 10/11 to install and apply immediately).
 
             ### What's New in v${{ steps.meta.outputs.version }}
-            - **Redesigned UI** inspired by the Teletalk Jobs Firefox extension (Indigo → Violet → Sky Blue gradient header, soft light background, crisp white card gallery, modern buttons).
-            - **Live Slideshow Preview** with smooth crossfade animation and Prev / Pause / Next controls.
-            - **Slideshow Interval Fix:** Applies the chosen interval and shuffle directly to Windows Registry (`HKCU\Control Panel\Personalization\Desktop Slideshow`) and uses full local wallpaper paths so changes take effect immediately.
-            - **Silent Wallpaper Sync:** Automatically checks `wallpapers.json` in the background and downloads newly added campus wallpapers into `%LOCALAPPDATA%\Microsoft\Windows\Themes\RU Campus\DesktopBackground\`.
-            - **Removed** the `Export .deskthemepack` button for a cleaner interface.
+            - **Swapped building names fixed:** `01_ru_1st_science_building.jpg` → **Administration Building**, `04_ru_admin_building.jpg` → **First Science Building**.
+            - **New Midnight Navy UI** matching the custom demo design: dark title bar, left royal-blue sidebar (`Home`, `Themes`, `Wallpapers`, `Settings`, `About`), search bar, glowing `Apply Theme` pill, Hero crossfade slideshow with arrows & dots, category pills, and 3-column card gallery.
+            - **Auto-vanishing Apply Toast:** Clicking `Apply Theme` shows `RU Campus Windows Theme Applied!` briefly and fades out automatically.
           files: |
             dist/${{ steps.meta.outputs.msix_file }}
             dist/RUCampusThemeApp.exe

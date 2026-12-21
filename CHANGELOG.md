@@ -2,6 +2,13 @@
 
 All notable changes to **RU Campus Windows Theme** are documented in this file.
 
+## [1.5.0.2] - 2026-12-22
+
+### Fixed & Changed
+- **Swapped building names fixed:** Corrected `01_ru_1st_science_building.jpg` → **Administration Building** and `04_ru_admin_building.jpg` → **First Science Building** across `src/RUCampusThemeApp.cs`, `scripts/generate-wallpapers-json.ps1`, and `wallpapers.json`.
+- **New Midnight Navy UI matching demo design:** Custom dark title bar, left royal-blue sidebar (`Home`, `Themes`, `Wallpapers`, `Settings`, `About`), top search bar + glowing `Apply Theme` pill button, Hero banner with crossfade slideshow & dots, category filter pills, and 3-column wallpaper card grid.
+- **Auto-dismissing Apply popup:** Clicking `Apply Theme` now displays a brief floating toast popup showing the theme name (`RU Campus Windows Theme Applied!`) that smoothly fades out after ~1.8 seconds.
+
 ## [1.5.0.1] - 2026-12-21
 
 ### Changed & Added

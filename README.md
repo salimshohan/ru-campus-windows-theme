@@ -6,10 +6,10 @@ A clean Windows 10/11 desktop theme app featuring photography of the **Universit
 
 - **Package Name:** `SalimHosenShohan.RUCampusWindowsTheme`
 - **Publisher:** `Salim Hosen Shohan`
-- **Current Version:** `1.5.0.1`
+- **Current Version:** `1.5.0.2`
 - **Supported OS:** Windows 10 (1809 / 17763+) & Windows 11 (tested through 24H2 / 26100)
 
-## Features (v1.5.0.1)
+## Features (v1.5.0.2)
 
 - **Teletalk-inspired modern light UI** (Indigo → Violet → Sky Blue gradient header, soft light background, crisp white card gallery)
 - **Live Slideshow Preview** with smooth crossfade animation and Prev / Pause / Next controls
