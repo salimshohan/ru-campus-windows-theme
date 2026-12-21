@@ -38,7 +38,7 @@ jobs:
           "msix_file=RU_Campus_Windows_Theme_$version.msix" >> $env:GITHUB_OUTPUT
           Write-Host "Building version: $version"
 
-      - name: Build and verify .deskthemepack & .msix
+      - name: Build and verify Theme Manager App, .deskthemepack & .msix
         shell: pwsh
         run: |
           ./scripts/build-package.ps1 -OutputDir "dist"
@@ -59,14 +59,18 @@ jobs:
           generate_release_notes: true
           body: |
             ### Downloads
-            - **`${{ steps.meta.outputs.msix_file }}`** — Unsigned MSIX theme package formatted with the `com.microsoft.windows.deskthemepack` Windows app extension for Microsoft Partner Center / Microsoft Store submission.
+            - **`${{ steps.meta.outputs.msix_file }}`** — Unsigned MSIX package ready for **Microsoft Partner Center / Microsoft Store** submission (no reserved extension required!).
             - **`RU_Campus.deskthemepack`** — Standalone Windows theme pack (double-click directly on Windows 10/11 to install and apply immediately).
 
-            ### What's Fixed in v1.4.0.0
-            - Fixed `AppxManifest.xml` app extension contract from `com.microsoft.windows.theme` to `com.microsoft.windows.deskthemepack` so Windows Settings (`Personalization > Themes`) and the Microsoft Store recognize it as a theme with the **Apply** button and auto-apply support.
-            - Packaged the `.theme` file and wallpapers into a real Cabinet-compressed `Theme/RU_Campus.deskthemepack` inside the MSIX instead of loose files in `Themes/`.
-            - Removed `StartPage="http://microsoft.com"` from `<Application>` so the package is no longer registered as a hosted web app.
-            - Converted logo assets in `Assets/` from JPEG data to genuine PNG files.
+            ### What's New in v${{ steps.meta.outputs.version }}
+            - **Partner Center fix:** Removed the reserved `com.microsoft.windows.deskthemepack` extension that blocked Store uploads in v1.4.0.0.
+            - **Built-in Theme Manager App (`RUCampusThemeApp.exe`):** Lightweight native WPF app (~40 KB, uses Windows built-in .NET Framework 4.x — zero extra runtime downloads) with:
+              - Large preview + 6 clickable RU campus wallpaper thumbnails
+              - Slideshow interval selector (1 min → 1 day, or single wallpaper)
+              - Windows Color Mode selector (Dark Taskbar + Light Apps / Full Dark / Full Light)
+              - Shuffle & Auto-match accent color toggles
+              - **1-Click `Apply Theme`** button (installs & activates `RU Campus Windows Theme` directly in Windows `Settings > Personalization > Themes`)
+              - **`Open Themes Settings`** & **`Export .deskthemepack`** buttons
           files: |
             dist/${{ steps.meta.outputs.msix_file }}
             dist/RU_Campus.deskthemepack

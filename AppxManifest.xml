@@ -2,13 +2,13 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
-  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
-  IgnorableNamespaces="uap3">
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
 
   <Identity
     Name="SalimHosenShohan.RUCampusWindowsTheme"
     Publisher="CN=72AB197A-3FCD-471C-BF75-2622C744D26B"
-    Version="1.4.0.0"
+    Version="1.5.0.0"
     ProcessorArchitecture="neutral" />
 
   <Properties>
@@ -26,25 +26,17 @@
   </Resources>
 
   <Applications>
-    <Application Id="App">
-      <!-- AppListEntry="none" hides this theme pack from the Start menu; Windows discovers it via the deskthemepack extension below. -->
+    <Application Id="App" Executable="RUCampusThemeApp.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        AppListEntry="none"
         DisplayName="RU Campus Windows Theme"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png"
-        Description="A clean Windows theme featuring scenic photography of the University of Rajshahi campus."
-        BackgroundColor="transparent" />
-      <Extensions>
-        <uap3:Extension Category="windows.appExtension">
-          <uap3:AppExtension
-            Name="com.microsoft.windows.deskthemepack"
-            Id="1.0"
-            PublicFolder="Theme"
-            DisplayName="RU Campus Windows Theme"
-            Description="University of Rajshahi Campus Theme" />
-        </uap3:Extension>
-      </Extensions>
+        Description="Apply the University of Rajshahi campus theme with 6 scenic wallpapers, slideshow controls, and Light/Dark mode options."
+        BackgroundColor="#0F172A" />
     </Application>
   </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
 </Package>
