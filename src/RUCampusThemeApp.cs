@@ -24,8 +24,8 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("Apply the University of Rajshahi campus theme on Windows 10 and Windows 11.")]
 [assembly: AssemblyCompany("Salim Hosen Shohan")]
 [assembly: AssemblyProduct("RU Campus Windows Theme")]
-[assembly: AssemblyVersion("1.5.0.2")]
-[assembly: AssemblyFileVersion("1.5.0.2")]
+[assembly: AssemblyVersion("1.5.0.3")]
+[assembly: AssemblyFileVersion("1.5.0.3")]
 
 namespace RUCampusTheme
 {
@@ -192,6 +192,33 @@ namespace RUCampusTheme
                 Opacity = opacity
             });
         }
+
+        private static UIElement CreateFaIcon(string pathData, double size, Brush fill)
+        {
+            System.Windows.Shapes.Path p = new System.Windows.Shapes.Path
+            {
+                Data = Geometry.Parse(pathData),
+                Fill = fill,
+                Stretch = Stretch.Uniform,
+                Width = size,
+                Height = size,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center
+            };
+            return p;
+        }
+
+        // Font Awesome 6 Free Solid vector path data
+        private const string FaHome = "M575.8 255.5c0 18-15 32.1-32 32.1l-32 0 .7 160.2c0 2.7-.2 5.4-.5 8.1l0 16.2c0 22.1-17.9 40-40 40l-16 0c-1.1 0-2.2 0-3.3-.1c-1.4 .1-2.8 .1-4.2 .1L416 512l-24 0c-22.1 0-40-17.9-40-40l0-24 0-64c0-17.7-14.3-32-32-32l-64 0c-17.7 0-32 14.3-32 32l0 64 0 24c0 22.1-17.9 40-40 40l-24 0-31.9 0c-1.5 0-3-.1-4.5-.2c-1.2 .1-2.4 .2-3.6 .2l-16 0c-22.1 0-40-17.9-40-40l0-112c0-.9 0-1.9 .1-2.8l0-69.7-32 0c-18 0-32-14-32-32.1c0-9 3-17 10-24L266.4 8c7-7 15-8 22-8s15 2 21 7L564.8 231.5c8 7 12 15 11 24z";
+        private const string FaPalette = "M512 256c0 .9 0 1.8 0 2.7c-.4 36.5-33.6 61.3-70.1 61.3L344 320c-26.5 0-48 21.5-48 48c0 3.4 .4 6.7 1 9.9c2.1 10.2 6.5 20 10.8 29.9c6.1 13.8 12.1 27.5 12.1 42c0 31.8-21.6 60.7-53.4 62c-3.5 .1-7 .2-10.6 .2C114.6 512 0 397.4 0 256S114.6 0 256 0S512 114.6 512 256zM128 288a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm0-96a32 32 0 1 0 0-64 32 32 0 1 0 0 64zM288 96a32 32 0 1 0 -64 0 32 32 0 1 0 64 0zm96 96a32 32 0 1 0 0-64 32 32 0 1 0 0 64z";
+        private const string FaImage = "M0 96C0 60.7 28.7 32 64 32l384 0c35.3 0 64 28.7 64 64l0 320c0 35.3-28.7 64-64 64L64 480c-35.3 0-64-28.7-64-64L0 96zM323.8 202.5c-4.5-6.6-11.9-10.5-19.8-10.5s-15.4 3.9-19.8 10.5l-87 127.6L170.7 297c-4.6-5.7-11.5-9-18.7-9s-14.2 3.3-18.7 9l-64 80c-5.8 7.2-6.9 17.1-2.9 25.4s12.4 13.6 21.6 13.6l96 0 32 0 208 0c8.9 0 17.1-4.9 21.2-12.8s3.6-17.4-1.4-24.7l-120-176zM112 192a48 48 0 1 0 0-96 48 48 0 1 0 0 96z";
+        private const string FaGear = "M495.9 166.6c3.2 8.7 .5 18.4-6.4 24.6l-43.3 39.4c1.1 8.3 1.7 16.8 1.7 25.4s-.6 17.1-1.7 25.4l43.3 39.4c6.9 6.2 9.6 15.9 6.4 24.6c-4.4 11.9-9.7 23.3-15.8 34.3l-4.7 8.1c-6.6 11-14 21.4-22.1 31.2c-5.9 7.2-15.7 9.6-24.5 6.8l-55.7-17.7c-13.4 10.3-28.2 18.9-44 25.4l-12.5 57.1c-2 9.1-9 16.3-18.2 17.8c-13.8 2.3-28 3.5-42.5 3.5s-28.7-1.2-42.5-3.5c-9.2-1.5-16.2-8.7-18.2-17.8l-12.5-57.1c-15.8-6.5-30.6-15.1-44-25.4L83.1 425.9c-8.8 2.8-18.6 .3-24.5-6.8c-8.1-9.8-15.5-20.2-22.1-31.2l-4.7-8.1c-6.1-11-11.4-22.4-15.8-34.3c-3.2-8.7-.5-18.4 6.4-24.6l43.3-39.4C64.6 273.1 64 264.6 64 256s.6-17.1 1.7-25.4L22.4 191.2c-6.9-6.2-9.6-15.9-6.4-24.6c4.4-11.9 9.7-23.3 15.8-34.3l4.7-8.1c6.6-11 14-21.4 22.1-31.2c5.9-7.2 15.7-9.6 24.5-6.8l55.7 17.7c13.4-10.3 28.2-18.9 44-25.4l12.5-57.1c2-9.1 9-16.3 18.2-17.8C227.3 1.2 241.5 0 256 0s28.7 1.2 42.5 3.5c9.2 1.5 16.2 8.7 18.2 17.8l12.5 57.1c15.8 6.5 30.6 15.1 44 25.4l55.7-17.7c8.8-2.8 18.6-.3 24.5 6.8c8.1 9.8 15.5 20.2 22.1 31.2l4.7 8.1c6.1 11 11.4 22.4 15.8 34.3zM256 336a80 80 0 1 0 0-160 80 80 0 1 0 0 160z";
+        private const string FaInfo = "M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336l24 0 0-64-24 0c-13.3 0-24-10.7-24-24s10.7-24 24-24l48 0c13.3 0 24 10.7 24 24l0 88 8 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-80 0c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z";
+        private const string FaSearch = "M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z";
+        private const string FaCheck = "M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z";
+        private const string FaBuilding = "M48 0C21.5 0 0 21.5 0 48L0 464c0 26.5 21.5 48 48 48l96 0 0-80c0-26.5 21.5-48 48-48s48 21.5 48 48l0 80 96 0c26.5 0 48-21.5 48-48l0-416c0-26.5-21.5-48-48-48L48 0z";
+        private const string FaChevronLeft = "M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z";
+        private const string FaChevronRight = "M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z";
 
         public MainWindow()
         {
@@ -604,7 +631,7 @@ namespace RUCampusTheme
             // Bottom version tag
             TextBlock verLabel = new TextBlock
             {
-                Text = "v1.5.0.2  •  RU Theme",
+                Text = "v1.5.0.3  •  RU Theme",
                 FontSize = 10.5,
                 Foreground = Freeze(new SolidColorBrush(Color.FromArgb(150, 148, 163, 184))),
                 HorizontalAlignment = HorizontalAlignment.Center,
@@ -614,22 +641,31 @@ namespace RUCampusTheme
             dp.Children.Add(verLabel);
 
             StackPanel nav = new StackPanel();
-            AddNavItem(nav, "Home", "⌂");
-            AddNavItem(nav, "Themes", "🎨");
-            AddNavItem(nav, "Wallpapers", "▣");
-            AddNavItem(nav, "Settings", "⚙");
-            AddNavItem(nav, "About", "ⓘ");
+            AddNavItem(nav, "Home", FaHome);
+            AddNavItem(nav, "Themes", FaPalette);
+            AddNavItem(nav, "Wallpapers", FaImage);
+            AddNavItem(nav, "Settings", FaGear);
+            AddNavItem(nav, "About", FaInfo);
             dp.Children.Add(nav);
 
             side.Child = dp;
             return side;
         }
 
-        private void AddNavItem(StackPanel host, string name, string icon)
+        private void AddNavItem(StackPanel host, string name, string iconPath)
         {
+            StackPanel contentRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            contentRow.Children.Add(CreateFaIcon(iconPath, 14, WhiteBrush));
+            contentRow.Children.Add(new TextBlock
+            {
+                Text = name,
+                Margin = new Thickness(12, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+
             Button btn = new Button
             {
-                Content = icon + "   " + name,
+                Content = contentRow,
                 Height = 38,
                 Margin = new Thickness(0, 0, 0, 6),
                 Padding = new Thickness(14, 0, 10, 0),
@@ -722,14 +758,8 @@ namespace RUCampusTheme
             Grid sg = new Grid();
             sg.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             sg.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            TextBlock searchIcon = new TextBlock
-            {
-                Text = "⌕",
-                FontSize = 15,
-                Foreground = MutedBrush,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 8, 2)
-            };
+            FrameworkElement searchIcon = (FrameworkElement)CreateFaIcon(FaSearch, 13, MutedBrush);
+            searchIcon.Margin = new Thickness(0, 0, 9, 0);
             _searchBox = new TextBox
             {
                 Background = TransparentBrush,
@@ -753,9 +783,13 @@ namespace RUCampusTheme
             Grid.SetColumn(searchBorder, 1);
             g.Children.Add(searchBorder);
 
+            StackPanel applyRow = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            applyRow.Children.Add(CreateFaIcon(FaPalette, 14, WhiteBrush));
+            applyRow.Children.Add(new TextBlock { Text = "Apply Theme", Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+
             _applyButton = new Button
             {
-                Content = "🎨  Apply Theme",
+                Content = applyRow,
                 Height = 36,
                 MinWidth = 148,
                 Padding = new Thickness(18, 0, 18, 0),
@@ -789,41 +823,27 @@ namespace RUCampusTheme
 
         private Border BuildHeroBanner()
         {
-            Border card = new Border
+            Border heroCard = new Border
             {
                 CornerRadius = new CornerRadius(16),
                 BorderBrush = CardBorderBrush,
                 BorderThickness = new Thickness(1.2),
-                Height = 250,
+                Height = 285,
                 ClipToBounds = true,
                 Margin = new Thickness(0, 0, 0, 14),
+                Background = Freeze(new SolidColorBrush(Color.FromRgb(8, 22, 50))),
                 Effect = GlowShadow(Color.FromRgb(14, 165, 233), 20, 0.16)
             };
 
-            Grid grid = new Grid();
+            Grid layout = new Grid();
+            layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(310) });
+            layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            _heroImageA = new Image { Stretch = Stretch.UniformToFill, Opacity = 1.0 };
-            _heroImageB = new Image { Stretch = Stretch.UniformToFill, Opacity = 0.0 };
-            RenderOptions.SetBitmapScalingMode(_heroImageA, BitmapScalingMode.HighQuality);
-            RenderOptions.SetBitmapScalingMode(_heroImageB, BitmapScalingMode.HighQuality);
-            grid.Children.Add(_heroImageA);
-            grid.Children.Add(_heroImageB);
-
-            // Left navy fade so title/info stays super crisp over any photo
-            LinearGradientBrush leftFade = new LinearGradientBrush { StartPoint = new Point(0, 0.5), EndPoint = new Point(1, 0.5) };
-            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(245, 7, 20, 46), 0.0));
-            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(215, 7, 20, 46), 0.34));
-            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(40, 7, 20, 46), 0.62));
-            leftFade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 7, 20, 46), 1.0));
-            leftFade.Freeze();
-            grid.Children.Add(new Border { Background = leftFade });
-
+            // Left crisp info panel
             StackPanel heroText = new StackPanel
             {
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(24, 10, 0, 10),
-                MaxWidth = 340,
-                HorizontalAlignment = HorizontalAlignment.Left
+                Margin = new Thickness(24, 12, 16, 12)
             };
             heroText.Children.Add(new TextBlock
             {
@@ -835,7 +855,7 @@ namespace RUCampusTheme
             heroText.Children.Add(new TextBlock
             {
                 Text = "Windows Theme",
-                FontSize = 28,
+                FontSize = 27,
                 FontWeight = FontWeights.Bold,
                 Foreground = SkyBrush,
                 Margin = new Thickness(0, -4, 0, 6)
@@ -858,38 +878,43 @@ namespace RUCampusTheme
                 Margin = new Thickness(0, 0, 0, 14)
             });
 
-            // Glass info pill inside hero
             Border infoCard = new Border
             {
                 Background = GlassDarkBrush,
                 BorderBrush = PillBorderBrush,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(12, 9, 14, 9),
-                HorizontalAlignment = HorizontalAlignment.Left
+                Padding = new Thickness(12, 10, 14, 10),
+                HorizontalAlignment = HorizontalAlignment.Stretch
             };
             StackPanel infoStack = new StackPanel();
+            StackPanel titleRow = new StackPanel { Orientation = Orientation.Horizontal };
+            titleRow.Children.Add(CreateFaIcon(FaBuilding, 14, SkyBrush));
             _heroTitleText = new TextBlock
             {
                 Text = "Loading...",
-                FontSize = 14.5,
+                FontSize = 14,
                 FontWeight = FontWeights.Bold,
-                Foreground = WhiteBrush
+                Foreground = WhiteBrush,
+                Margin = new Thickness(8, 0, 0, 0),
+                TextTrimming = TextTrimming.CharacterEllipsis
             };
-            infoStack.Children.Add(_heroTitleText);
+            titleRow.Children.Add(_heroTitleText);
+            infoStack.Children.Add(titleRow);
             infoStack.Children.Add(new TextBlock
             {
                 Text = "University of Rajshahi",
                 FontSize = 11.5,
                 Foreground = MutedBrush,
-                Margin = new Thickness(0, 1, 0, 5)
+                Margin = new Thickness(22, 2, 0, 6)
             });
             Border resBadge = new Border
             {
-                Background = Freeze(new SolidColorBrush(Color.FromArgb(140, 14, 165, 233))),
+                Background = Freeze(new SolidColorBrush(Color.FromArgb(145, 14, 165, 233))),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(8, 2, 8, 2),
-                HorizontalAlignment = HorizontalAlignment.Left
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(22, 0, 0, 0)
             };
             _heroResText = new TextBlock { FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = WhiteBrush };
             resBadge.Child = _heroResText;
@@ -897,17 +922,47 @@ namespace RUCampusTheme
             infoCard.Child = infoStack;
             heroText.Children.Add(infoCard);
 
-            grid.Children.Add(heroText);
+            Grid.SetColumn(heroText, 0);
+            layout.Children.Add(heroText);
 
-            // Bottom-right slideshow arrows & dots
+            // Right full-clarity slideshow viewport (full image visible, centered!)
+            Border slideFrame = new Border
+            {
+                CornerRadius = new CornerRadius(12),
+                Margin = new Thickness(0, 12, 12, 12),
+                ClipToBounds = true,
+                BorderBrush = PillBorderBrush,
+                BorderThickness = new Thickness(1),
+                Background = Freeze(new SolidColorBrush(Color.FromRgb(5, 14, 32)))
+            };
+            Grid slideGrid = new Grid();
+            _heroImageA = new Image
+            {
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Opacity = 1.0
+            };
+            _heroImageB = new Image
+            {
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Opacity = 0.0
+            };
+            RenderOptions.SetBitmapScalingMode(_heroImageA, BitmapScalingMode.HighQuality);
+            RenderOptions.SetBitmapScalingMode(_heroImageB, BitmapScalingMode.HighQuality);
+            slideGrid.Children.Add(_heroImageA);
+            slideGrid.Children.Add(_heroImageB);
+
             StackPanel navControls = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Bottom,
-                Margin = new Thickness(0, 0, 14, 12)
+                Margin = new Thickness(0, 0, 12, 10)
             };
-            Button prevBtn = CreateCircleBtn("‹");
+            Button prevBtn = CreateCircleIconBtn(FaChevronLeft);
             prevBtn.Click += delegate { StepSlideshow(-1); };
             _dotsPanel = new StackPanel
             {
@@ -915,27 +970,29 @@ namespace RUCampusTheme
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(8, 0, 8, 0)
             };
-            Button nextBtn = CreateCircleBtn("›");
+            Button nextBtn = CreateCircleIconBtn(FaChevronRight);
             nextBtn.Click += delegate { StepSlideshow(1); };
 
             navControls.Children.Add(prevBtn);
             navControls.Children.Add(_dotsPanel);
             navControls.Children.Add(nextBtn);
-            grid.Children.Add(navControls);
+            slideGrid.Children.Add(navControls);
 
-            card.Child = grid;
-            return card;
+            slideFrame.Child = slideGrid;
+            Grid.SetColumn(slideFrame, 1);
+            layout.Children.Add(slideFrame);
+
+            heroCard.Child = layout;
+            return heroCard;
         }
 
-        private static Button CreateCircleBtn(string text)
+        private static Button CreateCircleIconBtn(string iconPath)
         {
             Button btn = new Button
             {
-                Content = text,
+                Content = CreateFaIcon(iconPath, 10, WhiteBrush),
                 Width = 28,
                 Height = 28,
-                FontSize = 16,
-                FontWeight = FontWeights.Bold,
                 Foreground = WhiteBrush,
                 Background = GlassDarkBrush,
                 BorderBrush = PillBorderBrush,
@@ -951,7 +1008,6 @@ namespace RUCampusTheme
             FrameworkElementFactory cp = new FrameworkElementFactory(typeof(ContentPresenter));
             cp.SetValue(ContentPresenter.HorizontalAlignmentProperty, HorizontalAlignment.Center);
             cp.SetValue(ContentPresenter.VerticalAlignmentProperty, VerticalAlignment.Center);
-            cp.SetValue(FrameworkElement.MarginProperty, new Thickness(0, -2, 0, 0));
             b.AppendChild(cp);
             tpl.VisualTree = b;
             btn.Template = tpl;
@@ -1126,14 +1182,7 @@ namespace RUCampusTheme
                     BorderBrush = PillBorderBrush,
                     BorderThickness = new Thickness(1),
                     VerticalAlignment = VerticalAlignment.Bottom,
-                    Child = new TextBlock
-                    {
-                        Text = "✓",
-                        FontSize = 11,
-                        Foreground = WhiteBrush,
-                        HorizontalAlignment = HorizontalAlignment.Center,
-                        VerticalAlignment = VerticalAlignment.Center
-                    }
+                    Child = CreateFaIcon(FaCheck, 11, WhiteBrush)
                 };
                 Grid.SetColumn(quickIcon, 1);
                 fg.Children.Add(quickIcon);
@@ -1248,7 +1297,7 @@ namespace RUCampusTheme
             };
             StackPanel sp = new StackPanel();
             sp.Children.Add(new TextBlock { Text = "RU Campus Windows Theme", FontSize = 20, FontWeight = FontWeights.Bold, Foreground = WhiteBrush });
-            sp.Children.Add(new TextBlock { Text = "Version 1.5.0.2  •  Publisher: Salim Hosen Shohan", FontSize = 13, Foreground = SkyBrush, Margin = new Thickness(0, 4, 0, 12) });
+            sp.Children.Add(new TextBlock { Text = "Version 1.5.0.3  •  Publisher: Salim Hosen Shohan", FontSize = 13, Foreground = SkyBrush, Margin = new Thickness(0, 4, 0, 12) });
             sp.Children.Add(new TextBlock
             {
                 Text = "A lightweight Windows 10/11 desktop theme app featuring scenic photography of the University of Rajshahi campus. Click Apply Theme to activate your chosen wallpaper, slideshow interval, and color mode immediately.",
@@ -1280,15 +1329,9 @@ namespace RUCampusTheme
             };
 
             StackPanel sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            sp.Children.Add(new TextBlock
-            {
-                Text = "✓",
-                FontSize = 18,
-                FontWeight = FontWeights.Bold,
-                Foreground = SkyBrush,
-                Margin = new Thickness(0, 0, 12, 0),
-                VerticalAlignment = VerticalAlignment.Center
-            });
+            FrameworkElement toastCheck = (FrameworkElement)CreateFaIcon(FaCheck, 16, SkyBrush);
+            toastCheck.Margin = new Thickness(0, 0, 12, 0);
+            sp.Children.Add(toastCheck);
             StackPanel txt = new StackPanel();
             _toastTitle = new TextBlock { FontSize = 13.5, FontWeight = FontWeights.Bold, Foreground = WhiteBrush };
             _toastSub = new TextBlock { FontSize = 11.5, Foreground = MutedBrush, Margin = new Thickness(0, 1, 0, 0) };
@@ -1565,7 +1608,7 @@ namespace RUCampusTheme
 
                     using (WebClient wc = new WebClient())
                     {
-                        wc.Headers.Add("User-Agent", "RUCampusWindowsTheme/1.5.0.2");
+                        wc.Headers.Add("User-Agent", "RUCampusWindowsTheme/1.5.0.3");
                         string json = wc.DownloadString(RemoteManifestUrl);
                         if (!string.IsNullOrEmpty(json))
                         {
