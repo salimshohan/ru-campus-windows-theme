@@ -1,0 +1,21 @@
+# Build output & temporary staging directories
+dist/
+PackageBuild/
+build-temp/
+
+# Generated packages and CAB logs
+*.msix
+*.deskthemepack
+*.cab
+setup.inf
+setup.rpt
+
+# Local signing certificates (never commit private keys)
+*.pfx
+*.cer
+*.pvk
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini

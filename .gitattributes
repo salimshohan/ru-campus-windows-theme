@@ -1,0 +1,14 @@
+# Preserve binary files and exact UTF-16 LE BOM + CRLF encoding of Windows .theme files
+*.theme binary
+*.deskthemepack binary
+*.msix binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+
+# Text files
+*.xml text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.ps1 text eol=crlf

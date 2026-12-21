@@ -1,9 +1,15 @@
-name: Build MSIX Theme Package
+name: Build & Release MSIX Theme Package
 
 on:
   push:
     branches: [ "main" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -13,28 +19,54 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare package folder and Pack MSIX
+      - name: Read manifest version
+        id: meta
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path "PackageBuild" | Out-Null
-          Copy-Item "AppxManifest.xml" "PackageBuild\"
-          Copy-Item "Assets" "PackageBuild\Assets" -Recurse
-          Copy-Item "Themes" "PackageBuild\Themes" -Recurse
-
-          $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "makeappx.exe" |
-            Where-Object { $_.FullName -match "x64\\makeappx.exe" } |
-            Sort-Object FullName -Descending |
-            Select-Object -First 1 -ExpandProperty FullName
-
-          if (-not $makeappx) {
-            throw "makeappx.exe not found"
+          [xml]$manifest = Get-Content "AppxManifest.xml" -Raw -Encoding UTF8
+          $version = $manifest.Package.Identity.Version
+          if (-not $version) {
+            throw "Failed to read Package.Identity.Version from AppxManifest.xml"
           }
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $tagVersion = $env:GITHUB_REF_NAME -replace '^v', ''
+            if ($tagVersion -ne $version) {
+              throw "Git tag '$env:GITHUB_REF_NAME' does not match AppxManifest.xml Version '$version'."
+            }
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "msix_file=RU_Campus_Windows_Theme_$version.msix" >> $env:GITHUB_OUTPUT
+          Write-Host "Building version: $version"
 
-          Write-Host "Using: $makeappx"
-          & $makeappx pack /d "PackageBuild" /p "RU_Campus_Windows_Theme.msix" /o
+      - name: Build and verify .deskthemepack & .msix
+        shell: pwsh
+        run: |
+          ./scripts/build-package.ps1 -OutputDir "dist"
 
       - name: Upload MSIX Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RU_Campus_Windows_Theme
-          path: RU_Campus_Windows_Theme.msix
+          name: RU_Campus_Windows_Theme_${{ steps.meta.outputs.version }}
+          path: |
+            dist/${{ steps.meta.outputs.msix_file }}
+            dist/RU_Campus.deskthemepack
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "RU Campus Windows Theme v${{ steps.meta.outputs.version }}"
+          generate_release_notes: true
+          body: |
+            ### Downloads
+            - **`${{ steps.meta.outputs.msix_file }}`** — Unsigned MSIX theme package formatted with the `com.microsoft.windows.deskthemepack` Windows app extension for Microsoft Partner Center / Microsoft Store submission.
+            - **`RU_Campus.deskthemepack`** — Standalone Windows theme pack (double-click directly on Windows 10/11 to install and apply immediately).
+
+            ### What's Fixed in v1.4.0.0
+            - Fixed `AppxManifest.xml` app extension contract from `com.microsoft.windows.theme` to `com.microsoft.windows.deskthemepack` so Windows Settings (`Personalization > Themes`) and the Microsoft Store recognize it as a theme with the **Apply** button and auto-apply support.
+            - Packaged the `.theme` file and wallpapers into a real Cabinet-compressed `Theme/RU_Campus.deskthemepack` inside the MSIX instead of loose files in `Themes/`.
+            - Removed `StartPage="http://microsoft.com"` from `<Application>` so the package is no longer registered as a hosted web app.
+            - Converted logo assets in `Assets/` from JPEG data to genuine PNG files.
+          files: |
+            dist/${{ steps.meta.outputs.msix_file }}
+            dist/RU_Campus.deskthemepack
