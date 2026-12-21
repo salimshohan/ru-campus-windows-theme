@@ -1,0 +1,48 @@
+{
+    "version":  1,
+    "updatedUtc":  "2026-12-21T14:49:34Z",
+    "wallpapers":  [
+                       {
+                           "file":  "01_ru_1st_science_building.jpg",
+                           "title":  "First Science Building",
+                           "size":  334186,
+                           "sha256":  "3f506e80f1450db974d0249990bc4eaa2ccd902660f4a50738df7791b3492b04",
+                           "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/01_ru_1st_science_building.jpg"
+                       },
+                       {
+                           "file":  "02_ru_main_gate.jpg",
+                           "title":  "Main Gate (Motihar)",
+                           "size":  1216157,
+                           "sha256":  "ba8a9d13f37ad47bae3c4ad6a5489d6d9d47ee49d2133da8274d3fe61021da28",
+                           "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/02_ru_main_gate.jpg"
+                       },
+                       {
+                           "file":  "03_ru_admin_building_night.jpg",
+                           "title":  "Administration Building (Night)",
+                           "size":  524709,
+                           "sha256":  "0335910d6460f0032520eb0d024eef941b6244864d8a15d066bb9d8c22dd80e3",
+                           "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/03_ru_admin_building_night.jpg"
+                       },
+                       {
+                           "file":  "04_ru_admin_building.jpg",
+                           "title":  "Administration Building",
+                           "size":  1242093,
+                           "sha256":  "652d1e2782d6232ce1a5afa6ba671ca9443f25b57497a11026931673bc0d496b",
+                           "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/04_ru_admin_building.jpg"
+                       },
+                       {
+                           "file":  "05_ru_shahid_minar.jpg",
+                           "title":  "Shaheed Minar",
+                           "size":  337004,
+                           "sha256":  "cce43dcd71666d1c973b9a25753fb1f131f43bdf003955e0ecec176937bf700e",
+                           "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/05_ru_shahid_minar.jpg"
+                       },
+                       {
+                           "file":  "06_ru_bijoy_71_hall.jpg",
+                           "title":  "Bijoy \u002771 Hall",
+                           "size":  259940,
+                           "sha256":  "83b312f5bb8a2a859d7fd8cb15c44bc7abda2e8ee70036c1bee3fe14ef5f5bf3",
+                           "url":  "https://raw.githubusercontent.com/salimshohan/ru-campus-windows-theme/main/Themes/DesktopBackground/06_ru_bijoy_71_hall.jpg"
+                       }
+                   ]
+}

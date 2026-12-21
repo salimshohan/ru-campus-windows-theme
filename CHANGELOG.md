@@ -2,6 +2,17 @@
 
 All notable changes to **RU Campus Windows Theme** are documented in this file.
 
+## [1.5.0.1] - 2026-12-21
+
+### Changed & Added
+- **Redesigned UI:** Switched to a bright, modern theme inspired by the Teletalk Jobs Firefox extension (`#4f46e5 → #7c3aed → #0ea5e9` gradient header, `#f8fafc → #eef2ff → #e0f2fe` background, crisp white card gallery with hover effects).
+- **Live Slideshow Preview:** Added smooth crossfade animation with Prev / Pause / Next controls and slide counter badge.
+- **Slideshow Interval Fix:** Writes selected `Interval` and `Shuffle` directly to `HKCU\Control Panel\Personalization\Desktop Slideshow` (and color mode to `Personalize`) using full local paths so changes apply immediately.
+- **Silent Wallpaper Sync:** Added `wallpapers.json` and `scripts/generate-wallpapers-json.ps1`; the app silently downloads newly added wallpapers from GitHub into `%LOCALAPPDATA%\Microsoft\Windows\Themes\RU Campus\DesktopBackground\`.
+- **Removed** the `Export .deskthemepack` button for a cleaner interface.
+- **Updated `PRIVACY.md`** to transparently document read-only wallpaper downloads from GitHub.
+- GitHub Releases now also attach standalone `RUCampusThemeApp.exe` alongside the Store-ready `.msix` and `.deskthemepack`.
+
 ## [1.5.0.0] - 2026-12-21
 
 ### Fixed

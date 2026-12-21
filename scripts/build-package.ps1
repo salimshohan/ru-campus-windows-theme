@@ -270,6 +270,7 @@ if ($SkipMsix) {
 }
 
 Write-Host '=== [5/6] Staging and packing MSIX ==='
+Copy-Item -Path $builtExe -Destination (Join-Path $OutputDir $exeName) -Force
 Copy-Item -Path $manifestPath -Destination (Join-Path $stagingDir 'AppxManifest.xml')
 Copy-Item -Path $assetsDir -Destination (Join-Path $stagingDir 'Assets') -Recurse
 Copy-Item -Path $themesSrcDir -Destination (Join-Path $stagingDir 'Themes') -Recurse

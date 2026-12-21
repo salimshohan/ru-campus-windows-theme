@@ -41,14 +41,16 @@ jobs:
       - name: Build and verify Theme Manager App, .deskthemepack & .msix
         shell: pwsh
         run: |
+          ./scripts/generate-wallpapers-json.ps1
           ./scripts/build-package.ps1 -OutputDir "dist"
 
-      - name: Upload MSIX Artifact
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: RU_Campus_Windows_Theme_${{ steps.meta.outputs.version }}
           path: |
             dist/${{ steps.meta.outputs.msix_file }}
+            dist/RUCampusThemeApp.exe
             dist/RU_Campus.deskthemepack
 
       - name: Create GitHub Release
@@ -59,18 +61,17 @@ jobs:
           generate_release_notes: true
           body: |
             ### Downloads
-            - **`${{ steps.meta.outputs.msix_file }}`** — Unsigned MSIX package ready for **Microsoft Partner Center / Microsoft Store** submission (no reserved extension required!).
+            - **`${{ steps.meta.outputs.msix_file }}`** — Unsigned MSIX package ready for **Microsoft Partner Center / Microsoft Store** update.
+            - **`RUCampusThemeApp.exe`** — Standalone portable Windows app.
             - **`RU_Campus.deskthemepack`** — Standalone Windows theme pack (double-click directly on Windows 10/11 to install and apply immediately).
 
             ### What's New in v${{ steps.meta.outputs.version }}
-            - **Partner Center fix:** Removed the reserved `com.microsoft.windows.deskthemepack` extension that blocked Store uploads in v1.4.0.0.
-            - **Built-in Theme Manager App (`RUCampusThemeApp.exe`):** Lightweight native WPF app (~40 KB, uses Windows built-in .NET Framework 4.x — zero extra runtime downloads) with:
-              - Large preview + 6 clickable RU campus wallpaper thumbnails
-              - Slideshow interval selector (1 min → 1 day, or single wallpaper)
-              - Windows Color Mode selector (Dark Taskbar + Light Apps / Full Dark / Full Light)
-              - Shuffle & Auto-match accent color toggles
-              - **1-Click `Apply Theme`** button (installs & activates `RU Campus Windows Theme` directly in Windows `Settings > Personalization > Themes`)
-              - **`Open Themes Settings`** & **`Export .deskthemepack`** buttons
+            - **Redesigned UI** inspired by the Teletalk Jobs Firefox extension (Indigo → Violet → Sky Blue gradient header, soft light background, crisp white card gallery, modern buttons).
+            - **Live Slideshow Preview** with smooth crossfade animation and Prev / Pause / Next controls.
+            - **Slideshow Interval Fix:** Applies the chosen interval and shuffle directly to Windows Registry (`HKCU\Control Panel\Personalization\Desktop Slideshow`) and uses full local wallpaper paths so changes take effect immediately.
+            - **Silent Wallpaper Sync:** Automatically checks `wallpapers.json` in the background and downloads newly added campus wallpapers into `%LOCALAPPDATA%\Microsoft\Windows\Themes\RU Campus\DesktopBackground\`.
+            - **Removed** the `Export .deskthemepack` button for a cleaner interface.
           files: |
             dist/${{ steps.meta.outputs.msix_file }}
+            dist/RUCampusThemeApp.exe
             dist/RU_Campus.deskthemepack

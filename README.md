@@ -6,19 +6,19 @@ A clean Windows 10/11 desktop theme app featuring photography of the **Universit
 
 - **Package Name:** `SalimHosenShohan.RUCampusWindowsTheme`
 - **Publisher:** `Salim Hosen Shohan`
-- **Current Version:** `1.5.0.0`
+- **Current Version:** `1.5.0.1`
 - **Supported OS:** Windows 10 (1809 / 17763+) & Windows 11 (tested through 24H2 / 26100)
 
-## Features (v1.5.0.0 Theme Manager App)
+## Features (v1.5.0.1)
 
-- **Large Wallpaper Preview** with 6 clickable campus thumbnail cards
-- **Slideshow Interval** picker (1 min, 10 min, 30 min, 1 hr, 6 hr, 1 day, or single wallpaper)
+- **Teletalk-inspired modern light UI** (Indigo → Violet → Sky Blue gradient header, soft light background, crisp white card gallery)
+- **Live Slideshow Preview** with smooth crossfade animation and Prev / Pause / Next controls
+- **Slideshow Interval** picker (1 min, 10 min, 30 min, 1 hr, 6 hr, 1 day, or single wallpaper) — writes directly to Windows Registry so changes take effect immediately
 - **Windows Color Mode** picker (Dark Taskbar + Light Apps, Full Dark, or Full Light)
 - **Shuffle** & **Auto-match accent color** toggles
-- **1-Click `Apply Theme`** — installs all 6 wallpapers + `RU_Campus.theme` into `%LOCALAPPDATA%\Microsoft\Windows\Themes\RU Campus\`, applies immediately, and saves the theme permanently in **Settings > Personalization > Themes**
+- **1-Click `Apply Theme`** — installs all wallpapers + `RU_Campus.theme` into `%LOCALAPPDATA%\Microsoft\Windows\Themes\RU Campus\`, applies immediately, and saves the theme permanently in **Settings > Personalization > Themes**
+- **Silent Wallpaper Sync** — automatically checks `wallpapers.json` on GitHub and downloads newly added campus photos into your local theme folder
 - **`Open Themes Settings`** shortcut (`ms-settings:themes`)
-- **`Export .deskthemepack`** to save a shareable `.deskthemepack` file with your chosen settings
-- Tiny footprint (~40 KB compiled `.exe` using Windows built-in .NET Framework 4.x — no external runtime download)
 
 ## Included Wallpapers
 
